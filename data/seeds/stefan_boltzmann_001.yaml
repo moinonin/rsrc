@@ -1,0 +1,109 @@
+seed_id: stefan_boltzmann_001
+version: 1.0.0
+domain: heat_transfer
+description: Recover surface emissivity from radiated-power observations.
+problem_classes:
+- equation_discovery
+- parameter_estimation
+system:
+  type: explicit
+  expression: eps*sigma*A*T**4
+  dependent: P
+variables:
+- name: T
+  symbol: T
+  role: independent
+  unit: K
+  description: Surface temperature
+  domain:
+    minimum: 300.0
+    maximum: 800.0
+- name: eps
+  symbol: eps
+  role: parameter
+  unit: '1'
+  description: Emissivity
+  domain:
+    minimum: 0.05
+    maximum: 1.0
+- name: sigma
+  symbol: sigma
+  role: parameter
+  unit: kg/(s^3*K^4)
+  description: Stefan constant
+  domain:
+    minimum: 5.0e-08
+    maximum: 6.0e-08
+- name: A
+  symbol: A
+  role: parameter
+  unit: m^2
+  description: Surface area
+  domain:
+    minimum: 0.01
+    maximum: 1.0
+- name: P
+  symbol: P
+  role: dependent
+  unit: kg*m^2/s^3
+  description: Radiated power
+parameters:
+  eps:
+    unit: '1'
+    description: Emissivity
+    lower_bound: 0.05
+    upper_bound: 1.0
+    distribution: uniform
+  sigma:
+    unit: kg/(s^3*K^4)
+    description: Stefan constant
+    lower_bound: 5.0e-08
+    upper_bound: 6.0e-08
+    distribution: uniform
+  A:
+    unit: m^2
+    description: Surface area
+    lower_bound: 0.01
+    upper_bound: 1.0
+    distribution: uniform
+constraints:
+- eps > 0
+- sigma > 0
+- A > 0
+validity:
+  assumptions:
+  - Grey diffuse surface
+  - Vacuum surroundings
+  regime: declared variable domains
+ground_truth:
+  kind: analytical
+  verification:
+  - symbolic
+  - numerical
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - formulate
+  - calibrate
+  - rank_candidates
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - formulation
+  - calibration
+  - rank_candidates
+  - independent_validation
+  - report

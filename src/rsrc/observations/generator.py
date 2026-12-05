@@ -48,13 +48,17 @@ def generate_observations(
     if n == 0:
         raise ObservationError("reference has no rows")
 
-    independent = set(reference.columns[:1]) if reference.method.startswith("scipy") else set()
-    # For explicit seeds, keep all independent columns clean; for ODEs keep the time column clean.
-    if reference.method == "sympy_analytic":
+    if reference.clean_columns is not None:
+        clean = set(reference.clean_columns)
+    elif reference.method == "sympy_analytic":
         # The dependent value is the last column by construction.
-        target_columns = [reference.columns[-1]]
+        clean = set(reference.columns[:-1])
+    elif reference.method.startswith("scipy"):
+        # ODE references: only the leading independent column stays clean.
+        clean = {reference.columns[0]}
     else:
-        target_columns = [c for c in reference.columns if c not in independent]
+        clean = {reference.columns[0]}
+    target_columns = [c for c in reference.columns if c not in clean]
 
     noise_meta: dict[str, Any] = {
         "model": generation.noise_model,

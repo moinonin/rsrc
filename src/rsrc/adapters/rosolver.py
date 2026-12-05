@@ -9,8 +9,9 @@ verification.
 from __future__ import annotations
 
 import copy
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
-from typing import Any, Callable, Mapping
+from typing import Any
 
 from rosolver.mcp import tools as rtools
 
@@ -141,6 +142,8 @@ class RosolverAdapter:
             return envelope
 
         result = normalize_result(raw)
+        if action == "report":
+            result = _reduce_report(result)
         status = str(result.get("status", "Passed")) if isinstance(result, dict) else "Passed"
         envelope = ActionEnvelope(
             action=action,
@@ -156,6 +159,17 @@ class RosolverAdapter:
 
 
 _VOLATILE_KEYS = {"timestamp", "timing_s", "created_at", "duration_s"}
+
+
+def _reduce_report(result: dict[str, Any]) -> dict[str, Any]:
+    """Keep report evidence compact: the rendered bodies are written to the
+    project report files and embed volatile run metadata."""
+    reduced = {
+        key: value
+        for key, value in result.items()
+        if key not in {"markdown", "latex"}
+    }
+    return reduced
 
 
 def normalize_result(payload: Any) -> dict[str, Any]:

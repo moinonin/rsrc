@@ -1,0 +1,117 @@
+seed_id: first_order_lag_001
+version: 1.0.0
+domain: dynamical_systems
+description: Identify gain and time constant of a first-order lag from step-response data.
+problem_classes:
+- differential_equation_identification
+- parameter_estimation
+system:
+  type: ode
+  state:
+  - y
+  rhs:
+    y: (K*u - y)/tau
+  indep: t
+  t_span:
+  - 0.0
+  - 20.0
+  y0:
+    y: 0.0
+variables:
+- name: t
+  symbol: t
+  role: independent
+  unit: s
+  description: Time
+  domain:
+    minimum: 0.0
+    maximum: 20.0
+- name: K
+  symbol: K
+  role: parameter
+  unit: '1'
+  description: Static gain
+  domain:
+    minimum: 1.0
+    maximum: 5.0
+- name: u
+  symbol: u
+  role: parameter
+  unit: '1'
+  description: Input amplitude
+  domain:
+    minimum: 0.5
+    maximum: 2.0
+- name: tau
+  symbol: tau
+  role: parameter
+  unit: s
+  description: Time constant
+  domain:
+    minimum: 0.5
+    maximum: 5.0
+- name: y
+  symbol: y
+  role: state
+  unit: '1'
+  description: Output
+parameters:
+  K:
+    unit: '1'
+    description: Static gain
+    lower_bound: 1.0
+    upper_bound: 5.0
+    distribution: uniform
+  u:
+    unit: '1'
+    description: Input amplitude
+    lower_bound: 0.5
+    upper_bound: 2.0
+    distribution: uniform
+  tau:
+    unit: s
+    description: Time constant
+    lower_bound: 0.5
+    upper_bound: 5.0
+    distribution: uniform
+constraints:
+- tau > 0
+- K > 0
+validity:
+  assumptions:
+  - Linear plant
+  - Constant input
+  regime: t in [0.0, 20.0]
+ground_truth:
+  kind: numerical
+  method: scipy_solve_ivp_dop853
+  verification:
+  - convergence
+  - invariant
+  rtol: 1.0e-10
+  atol: 1.0e-12
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 256
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - simulate
+  - verify
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - simulation
+  - stiffness_analysis
+  - independent_validation
+  - report

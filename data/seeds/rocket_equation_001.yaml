@@ -1,0 +1,95 @@
+seed_id: rocket_equation_001
+version: 1.0.0
+domain: mechanics
+description: Recover the effective exhaust velocity from mass-ratio and delta-v observations.
+problem_classes:
+- equation_discovery
+- parameter_estimation
+system:
+  type: explicit
+  expression: ve*ln(m0/m1)
+  dependent: dv
+variables:
+- name: m1
+  symbol: m1
+  role: independent
+  unit: kg
+  description: Final mass
+  domain:
+    minimum: 1.0
+    maximum: 9.0
+- name: ve
+  symbol: ve
+  role: parameter
+  unit: m/s
+  description: Exhaust velocity
+  domain:
+    minimum: 500.0
+    maximum: 4500.0
+- name: m0
+  symbol: m0
+  role: parameter
+  unit: kg
+  description: Initial mass
+  domain:
+    minimum: 10.0
+    maximum: 100.0
+- name: dv
+  symbol: dv
+  role: dependent
+  unit: m/s
+  description: Delta-v
+parameters:
+  ve:
+    unit: m/s
+    description: Exhaust velocity
+    lower_bound: 500.0
+    upper_bound: 4500.0
+    distribution: uniform
+  m0:
+    unit: kg
+    description: Initial mass
+    lower_bound: 10.0
+    upper_bound: 100.0
+    distribution: uniform
+constraints:
+- ve > 0
+- m0 > 0
+validity:
+  assumptions:
+  - Ideal rocket
+  - No external forces
+  - m0 > m1
+  regime: declared variable domains
+ground_truth:
+  kind: analytical
+  verification:
+  - symbolic
+  - numerical
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - formulate
+  - calibrate
+  - rank_candidates
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - formulation
+  - calibration
+  - rank_candidates
+  - independent_validation
+  - report

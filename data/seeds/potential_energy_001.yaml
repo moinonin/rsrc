@@ -1,0 +1,93 @@
+seed_id: potential_energy_001
+version: 1.0.0
+domain: mechanics
+description: Recover the mass of a body from height and potential-energy observations.
+problem_classes:
+- equation_discovery
+- parameter_estimation
+system:
+  type: explicit
+  expression: m*g*h
+  dependent: U
+variables:
+- name: h
+  symbol: h
+  role: independent
+  unit: m
+  description: Height
+  domain:
+    minimum: 0.1
+    maximum: 100.0
+- name: m
+  symbol: m
+  role: parameter
+  unit: kg
+  description: Mass
+  domain:
+    minimum: 0.1
+    maximum: 20.0
+- name: g
+  symbol: g
+  role: parameter
+  unit: m/s^2
+  description: Gravitational acceleration
+  domain:
+    minimum: 9.5
+    maximum: 10.0
+- name: U
+  symbol: U
+  role: dependent
+  unit: kg*m^2/s^2
+  description: Potential energy
+parameters:
+  m:
+    unit: kg
+    description: Mass
+    lower_bound: 0.1
+    upper_bound: 20.0
+    distribution: uniform
+  g:
+    unit: m/s^2
+    description: Gravitational acceleration
+    lower_bound: 9.5
+    upper_bound: 10.0
+    distribution: uniform
+constraints:
+- m > 0
+- g > 0
+validity:
+  assumptions:
+  - Uniform gravitational field
+  regime: declared variable domains
+ground_truth:
+  kind: analytical
+  verification:
+  - symbolic
+  - numerical
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - formulate
+  - calibrate
+  - rank_candidates
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - formulation
+  - calibration
+  - rank_candidates
+  - independent_validation
+  - report

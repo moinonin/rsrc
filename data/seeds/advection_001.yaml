@@ -1,0 +1,106 @@
+seed_id: advection_001
+version: 1.0.0
+domain: numerical_pde
+description: Identify the advection speed from travelling-wave profile observations.
+problem_classes:
+- pde_identification
+- numerical_verification
+system:
+  type: pde
+  fields:
+  - u
+  flux: a*u
+  diffusivity: '0'
+  source: '0'
+  indep: x
+  time: t
+  domain:
+  - 0.0
+  - 1.0
+  t_span:
+  - 0.0
+  - 0.2
+  initial:
+    u: sin(2*pi*x)
+  bc: periodic
+variables:
+- name: x
+  symbol: x
+  role: independent
+  unit: m
+  description: Position
+  domain:
+    minimum: 0.0
+    maximum: 1.0
+- name: t
+  symbol: t
+  role: independent
+  unit: s
+  description: Time
+  domain:
+    minimum: 0.0
+    maximum: 0.2
+- name: a
+  symbol: a
+  role: parameter
+  unit: m/s
+  description: Advection speed
+  domain:
+    minimum: 0.5
+    maximum: 2.0
+- name: u
+  symbol: u
+  role: state
+  unit: m/s
+  description: Advected scalar
+parameters:
+  a:
+    unit: m/s
+    description: Advection speed
+    lower_bound: 0.5
+    upper_bound: 2.0
+    distribution: uniform
+constraints: []
+validity:
+  assumptions:
+  - Linear advection
+  - Periodic domain
+  regime: x in [0.0, 1.0], t in [0.0, 0.2]
+ground_truth:
+  kind: analytical
+  method: pde_analytic_advection
+  verification:
+  - symbolic
+  - numerical
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 1200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - simulate
+  - verify
+  - check_scales
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - simulation
+  - simulation:grid_32
+  - simulation:grid_64
+  - simulation:grid_128
+  - verification_gci
+  - verification_mms
+  - verification_conservation
+  - scale_audit
+  - independent_validation
+  - report

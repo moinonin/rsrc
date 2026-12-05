@@ -1,0 +1,149 @@
+seed_id: sirs_001
+version: 1.0.0
+domain: dynamical_systems
+description: Identify transmission, recovery, and waning-immunity rates of an SIRS epidemic.
+problem_classes:
+- differential_equation_identification
+- parameter_estimation
+system:
+  type: ode
+  state:
+  - S
+  - I
+  - R
+  rhs:
+    S: -beta*S*I/N + w*R
+    I: beta*S*I/N - gamma*I
+    R: gamma*I - w*R
+  indep: t
+  t_span:
+  - 0.0
+  - 80.0
+  y0:
+    S: 990.0
+    I: 10.0
+    R: 0.0
+variables:
+- name: t
+  symbol: t
+  role: independent
+  unit: s
+  description: Time
+  domain:
+    minimum: 0.0
+    maximum: 80.0
+- name: beta
+  symbol: beta
+  role: parameter
+  unit: 1/s
+  description: Transmission rate
+  domain:
+    minimum: 0.2
+    maximum: 0.8
+- name: gamma
+  symbol: gamma
+  role: parameter
+  unit: 1/s
+  description: Recovery rate
+  domain:
+    minimum: 0.1
+    maximum: 0.4
+- name: w
+  symbol: w
+  role: parameter
+  unit: 1/s
+  description: Waning rate
+  domain:
+    minimum: 0.01
+    maximum: 0.1
+- name: N
+  symbol: N
+  role: parameter
+  unit: '1'
+  description: Total population
+  domain:
+    minimum: 1000.0
+    maximum: 1000.0
+- name: S
+  symbol: S
+  role: state
+  unit: '1'
+  description: Susceptible
+- name: I
+  symbol: I
+  role: state
+  unit: '1'
+  description: Infectious
+- name: R
+  symbol: R
+  role: state
+  unit: '1'
+  description: Recovered
+parameters:
+  beta:
+    unit: 1/s
+    description: Transmission rate
+    lower_bound: 0.2
+    upper_bound: 0.8
+    distribution: uniform
+  gamma:
+    unit: 1/s
+    description: Recovery rate
+    lower_bound: 0.1
+    upper_bound: 0.4
+    distribution: uniform
+  w:
+    unit: 1/s
+    description: Waning rate
+    lower_bound: 0.01
+    upper_bound: 0.1
+    distribution: uniform
+  N:
+    unit: '1'
+    description: Total population
+    lower_bound: 1000.0
+    upper_bound: 1000.0
+    distribution: uniform
+constraints:
+- beta > 0
+- gamma > 0
+- w > 0
+validity:
+  assumptions:
+  - Homogeneous mixing
+  - Temporary immunity
+  - Closed population
+  regime: t in [0.0, 80.0]
+ground_truth:
+  kind: numerical
+  method: scipy_solve_ivp_dop853
+  verification:
+  - convergence
+  - invariant
+  rtol: 1.0e-10
+  atol: 1.0e-12
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - simulate
+  - verify
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - simulation
+  - stiffness_analysis
+  - independent_validation
+  - report

@@ -1,0 +1,121 @@
+seed_id: eyring_001
+version: 1.0.0
+domain: chemistry
+description: Recover the activation free energy from Eyring rate observations.
+problem_classes:
+- equation_discovery
+- parameter_estimation
+system:
+  type: explicit
+  expression: (kB*T/h)*exp(-dG/(R*T))
+  dependent: k
+variables:
+- name: T
+  symbol: T
+  role: independent
+  unit: K
+  description: Temperature
+  domain:
+    minimum: 280.0
+    maximum: 400.0
+- name: dG
+  symbol: dG
+  role: parameter
+  unit: kg*m^2/(s^2*mol)
+  description: Activation free energy
+  domain:
+    minimum: 40000.0
+    maximum: 80000.0
+- name: kB
+  symbol: kB
+  role: parameter
+  unit: kg*m^2/(s^2*K)
+  description: Boltzmann constant
+  domain:
+    minimum: 1.37e-23
+    maximum: 1.39e-23
+- name: h
+  symbol: h
+  role: parameter
+  unit: kg*m^2/s
+  description: Planck constant
+  domain:
+    minimum: 5.0e-34
+    maximum: 7.0e-34
+- name: R
+  symbol: R
+  role: parameter
+  unit: kg*m^2/(s^2*K*mol)
+  description: Gas constant
+  domain:
+    minimum: 8.31
+    maximum: 8.32
+- name: k
+  symbol: k
+  role: dependent
+  unit: 1/s
+  description: Rate constant
+parameters:
+  dG:
+    unit: kg*m^2/(s^2*mol)
+    description: Activation free energy
+    lower_bound: 40000.0
+    upper_bound: 80000.0
+    distribution: uniform
+  kB:
+    unit: kg*m^2/(s^2*K)
+    description: Boltzmann constant
+    lower_bound: 1.37e-23
+    upper_bound: 1.39e-23
+    distribution: uniform
+  h:
+    unit: kg*m^2/s
+    description: Planck constant
+    lower_bound: 5.0e-34
+    upper_bound: 7.0e-34
+    distribution: uniform
+  R:
+    unit: kg*m^2/(s^2*K*mol)
+    description: Gas constant
+    lower_bound: 8.31
+    upper_bound: 8.32
+    distribution: uniform
+constraints:
+- dG > 0
+validity:
+  assumptions:
+  - Transition-state theory
+  - Transmission coefficient near unity
+  regime: declared variable domains
+ground_truth:
+  kind: analytical
+  verification:
+  - symbolic
+  - numerical
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - formulate
+  - calibrate
+  - rank_candidates
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - formulation
+  - calibration
+  - rank_candidates
+  - independent_validation
+  - report

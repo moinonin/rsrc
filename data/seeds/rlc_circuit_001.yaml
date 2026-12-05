@@ -1,0 +1,126 @@
+seed_id: rlc_circuit_001
+version: 1.0.0
+domain: electromagnetism
+description: Identify resistance, inductance, and capacitance of an RLC loop from charge trajectories.
+problem_classes:
+- differential_equation_identification
+- parameter_estimation
+system:
+  type: ode
+  state:
+  - q
+  - p
+  rhs:
+    q: p
+    p: -(R/L)*p - q/(L*C)
+  indep: t
+  t_span:
+  - 0.0
+  - 0.05
+  y0:
+    q: 0.001
+    p: 0.0
+variables:
+- name: t
+  symbol: t
+  role: independent
+  unit: s
+  description: Time
+  domain:
+    minimum: 0.0
+    maximum: 0.05
+- name: R
+  symbol: R
+  role: parameter
+  unit: kg*m^2/(A^2*s^2)
+  description: Resistance
+  domain:
+    minimum: 1.0
+    maximum: 50.0
+- name: L
+  symbol: L
+  role: parameter
+  unit: kg*m^2/(A^2*s^2)
+  description: Inductance
+  domain:
+    minimum: 0.01
+    maximum: 0.1
+- name: C
+  symbol: C
+  role: parameter
+  unit: s^4*A^2/(kg*m^2)
+  description: Capacitance
+  domain:
+    minimum: 1.0e-06
+    maximum: 0.0001
+- name: q
+  symbol: q
+  role: state
+  unit: C
+  description: Capacitor charge
+- name: p
+  symbol: p
+  role: state
+  unit: A
+  description: Loop current
+parameters:
+  R:
+    unit: kg*m^2/(A^2*s^2)
+    description: Resistance
+    lower_bound: 1.0
+    upper_bound: 50.0
+    distribution: uniform
+  L:
+    unit: kg*m^2/(A^2*s^2)
+    description: Inductance
+    lower_bound: 0.01
+    upper_bound: 0.1
+    distribution: uniform
+  C:
+    unit: s^4*A^2/(kg*m^2)
+    description: Capacitance
+    lower_bound: 1.0e-06
+    upper_bound: 0.0001
+    distribution: uniform
+constraints:
+- R > 0
+- L > 0
+- C > 0
+validity:
+  assumptions:
+  - Series RLC loop
+  - Ideal components
+  regime: t in [0.0, 0.05]
+ground_truth:
+  kind: numerical
+  method: scipy_solve_ivp_dop853
+  verification:
+  - convergence
+  - invariant
+  rtol: 1.0e-10
+  atol: 1.0e-12
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - simulate
+  - verify
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - simulation
+  - stiffness_analysis
+  - independent_validation
+  - report

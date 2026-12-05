@@ -1,0 +1,79 @@
+seed_id: em_wave_speed_001
+version: 1.0.0
+domain: electromagnetism
+description: Recover the vacuum permittivity from wave-speed observations.
+problem_classes:
+- equation_discovery
+- parameter_estimation
+system:
+  type: explicit
+  expression: 1/sqrt(mu0*eps0)
+  dependent: c
+variables:
+- name: eps0
+  symbol: eps0
+  role: independent
+  unit: s^4*A^2/(kg*m^3)
+  description: Vacuum permittivity
+  domain:
+    minimum: 8.0e-12
+    maximum: 9.0e-12
+- name: mu0
+  symbol: mu0
+  role: parameter
+  unit: kg*m/(A^2*s^2)
+  description: Vacuum permeability
+  domain:
+    minimum: 1.1e-06
+    maximum: 1.3e-06
+- name: c
+  symbol: c
+  role: dependent
+  unit: m/s
+  description: Wave speed
+parameters:
+  mu0:
+    unit: kg*m/(A^2*s^2)
+    description: Vacuum permeability
+    lower_bound: 1.1e-06
+    upper_bound: 1.3e-06
+    distribution: uniform
+constraints:
+- mu0 > 0
+validity:
+  assumptions:
+  - Free space
+  - Linear medium
+  regime: declared variable domains
+ground_truth:
+  kind: analytical
+  verification:
+  - symbolic
+  - numerical
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - formulate
+  - calibrate
+  - rank_candidates
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - formulation
+  - calibration
+  - rank_candidates
+  - independent_validation
+  - report

@@ -1,0 +1,131 @@
+seed_id: van_der_waals_001
+version: 1.0.0
+domain: thermodynamics
+description: Recover van der Waals attraction and volume parameters from P-V-T observations.
+problem_classes:
+- equation_discovery
+- parameter_estimation
+system:
+  type: explicit
+  expression: n*R*T/(V - n*b) - a*(n/V)**2
+  dependent: P
+variables:
+- name: V
+  symbol: V
+  role: independent
+  unit: m^3
+  description: Volume
+  domain:
+    minimum: 0.05
+    maximum: 1.0
+- name: T
+  symbol: T
+  role: independent
+  unit: K
+  description: Temperature
+  domain:
+    minimum: 250.0
+    maximum: 500.0
+- name: n
+  symbol: n
+  role: parameter
+  unit: mol
+  description: Amount of gas
+  domain:
+    minimum: 0.5
+    maximum: 2.0
+- name: a
+  symbol: a
+  role: parameter
+  unit: kg*m^5/(s^2*mol^2)
+  description: Attraction parameter
+  domain:
+    minimum: 0.001
+    maximum: 0.1
+- name: b
+  symbol: b
+  role: parameter
+  unit: m^3/mol
+  description: Covolume
+  domain:
+    minimum: 1.0e-05
+    maximum: 0.001
+- name: R
+  symbol: R
+  role: parameter
+  unit: kg*m^2/(s^2*K*mol)
+  description: Gas constant
+  domain:
+    minimum: 8.31
+    maximum: 8.32
+- name: P
+  symbol: P
+  role: dependent
+  unit: Pa
+  description: Pressure
+parameters:
+  n:
+    unit: mol
+    description: Amount of gas
+    lower_bound: 0.5
+    upper_bound: 2.0
+    distribution: uniform
+  a:
+    unit: kg*m^5/(s^2*mol^2)
+    description: Attraction parameter
+    lower_bound: 0.001
+    upper_bound: 0.1
+    distribution: uniform
+  b:
+    unit: m^3/mol
+    description: Covolume
+    lower_bound: 1.0e-05
+    upper_bound: 0.001
+    distribution: uniform
+  R:
+    unit: kg*m^2/(s^2*K*mol)
+    description: Gas constant
+    lower_bound: 8.31
+    upper_bound: 8.32
+    distribution: uniform
+constraints:
+- a > 0
+- b > 0
+- n > 0
+validity:
+  assumptions:
+  - Van der Waals fluid
+  - Equilibrium
+  regime: declared variable domains
+ground_truth:
+  kind: analytical
+  verification:
+  - symbolic
+  - numerical
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - formulate
+  - calibrate
+  - rank_candidates
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - formulation
+  - calibration
+  - rank_candidates
+  - independent_validation
+  - report

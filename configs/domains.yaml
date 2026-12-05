@@ -18,6 +18,12 @@ domains:
   thermodynamics:
     description: "Ideal gas, entropy, Carnot, phase relations."
     seed_tier: scale
+  waves:
+    description: "Dispersion, resonance, optics, the wave equation."
+    seed_tier: scale
+  chemistry:
+    description: "Reaction kinetics, catalysis, transport in reactors."
+    seed_tier: scale
   electromagnetism:
     description: "Coulomb, Ohm, Faraday, Maxwell, circuits."
     seed_tier: scale

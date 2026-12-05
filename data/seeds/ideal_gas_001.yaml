@@ -1,0 +1,102 @@
+seed_id: ideal_gas_001
+version: 1.0.0
+domain: thermodynamics
+description: Recover the gas amount from pressure, volume, and temperature observations.
+problem_classes:
+- equation_discovery
+- parameter_estimation
+system:
+  type: explicit
+  expression: n*R*T/V
+  dependent: P
+variables:
+- name: V
+  symbol: V
+  role: independent
+  unit: m^3
+  description: Volume
+  domain:
+    minimum: 0.01
+    maximum: 1.0
+- name: T
+  symbol: T
+  role: independent
+  unit: K
+  description: Temperature
+  domain:
+    minimum: 200.0
+    maximum: 600.0
+- name: n
+  symbol: n
+  role: parameter
+  unit: mol
+  description: Amount of gas
+  domain:
+    minimum: 0.1
+    maximum: 2.0
+- name: R
+  symbol: R
+  role: parameter
+  unit: kg*m^2/(s^2*K*mol)
+  description: Gas constant
+  domain:
+    minimum: 8.31
+    maximum: 8.32
+- name: P
+  symbol: P
+  role: dependent
+  unit: Pa
+  description: Pressure
+parameters:
+  n:
+    unit: mol
+    description: Amount of gas
+    lower_bound: 0.1
+    upper_bound: 2.0
+    distribution: uniform
+  R:
+    unit: kg*m^2/(s^2*K*mol)
+    description: Gas constant
+    lower_bound: 8.31
+    upper_bound: 8.32
+    distribution: uniform
+constraints:
+- n > 0
+- R > 0
+validity:
+  assumptions:
+  - Ideal gas
+  - Equilibrium
+  regime: declared variable domains
+ground_truth:
+  kind: analytical
+  verification:
+  - symbolic
+  - numerical
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - formulate
+  - calibrate
+  - rank_candidates
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - formulation
+  - calibration
+  - rank_candidates
+  - independent_validation
+  - report

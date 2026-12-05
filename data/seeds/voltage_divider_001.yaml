@@ -1,0 +1,94 @@
+seed_id: voltage_divider_001
+version: 1.0.0
+domain: electromagnetism
+description: Recover the divider resistances from input and output voltage observations.
+problem_classes:
+- equation_discovery
+- parameter_estimation
+system:
+  type: explicit
+  expression: Vin*R2/(R1 + R2)
+  dependent: Vout
+variables:
+- name: Vin
+  symbol: Vin
+  role: independent
+  unit: V
+  description: Input voltage
+  domain:
+    minimum: 1.0
+    maximum: 24.0
+- name: R1
+  symbol: R1
+  role: parameter
+  unit: kg*m^2/(A^2*s^2)
+  description: Upper resistance
+  domain:
+    minimum: 100.0
+    maximum: 10000.0
+- name: R2
+  symbol: R2
+  role: parameter
+  unit: kg*m^2/(A^2*s^2)
+  description: Lower resistance
+  domain:
+    minimum: 100.0
+    maximum: 10000.0
+- name: Vout
+  symbol: Vout
+  role: dependent
+  unit: V
+  description: Output voltage
+parameters:
+  R1:
+    unit: kg*m^2/(A^2*s^2)
+    description: Upper resistance
+    lower_bound: 100.0
+    upper_bound: 10000.0
+    distribution: uniform
+  R2:
+    unit: kg*m^2/(A^2*s^2)
+    description: Lower resistance
+    lower_bound: 100.0
+    upper_bound: 10000.0
+    distribution: uniform
+constraints:
+- R1 > 0
+- R2 > 0
+validity:
+  assumptions:
+  - No load current
+  - Linear resistors
+  regime: declared variable domains
+ground_truth:
+  kind: analytical
+  verification:
+  - symbolic
+  - numerical
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - formulate
+  - calibrate
+  - rank_candidates
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - formulation
+  - calibration
+  - rank_candidates
+  - independent_validation
+  - report

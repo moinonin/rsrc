@@ -1,0 +1,123 @@
+seed_id: darcy_weisbach_001
+version: 1.0.0
+domain: fluid_mechanics
+description: Recover the friction factor from pipe pressure-drop observations.
+problem_classes:
+- equation_discovery
+- parameter_estimation
+system:
+  type: explicit
+  expression: f*(L/D)*(rho*v**2/2)
+  dependent: dp
+variables:
+- name: v
+  symbol: v
+  role: independent
+  unit: m/s
+  description: Mean velocity
+  domain:
+    minimum: 0.1
+    maximum: 5.0
+- name: f
+  symbol: f
+  role: parameter
+  unit: '1'
+  description: Friction factor
+  domain:
+    minimum: 0.01
+    maximum: 0.05
+- name: L
+  symbol: L
+  role: parameter
+  unit: m
+  description: Pipe length
+  domain:
+    minimum: 1.0
+    maximum: 10.0
+- name: D
+  symbol: D
+  role: parameter
+  unit: m
+  description: Pipe diameter
+  domain:
+    minimum: 0.02
+    maximum: 0.2
+- name: rho
+  symbol: rho
+  role: parameter
+  unit: kg/m^3
+  description: Density
+  domain:
+    minimum: 800.0
+    maximum: 1200.0
+- name: dp
+  symbol: dp
+  role: dependent
+  unit: Pa
+  description: Pressure drop
+parameters:
+  f:
+    unit: '1'
+    description: Friction factor
+    lower_bound: 0.01
+    upper_bound: 0.05
+    distribution: uniform
+  L:
+    unit: m
+    description: Pipe length
+    lower_bound: 1.0
+    upper_bound: 10.0
+    distribution: uniform
+  D:
+    unit: m
+    description: Pipe diameter
+    lower_bound: 0.02
+    upper_bound: 0.2
+    distribution: uniform
+  rho:
+    unit: kg/m^3
+    description: Density
+    lower_bound: 800.0
+    upper_bound: 1200.0
+    distribution: uniform
+constraints:
+- D > 0
+- L > 0
+- rho > 0
+validity:
+  assumptions:
+  - Turbulent flow with constant friction factor
+  - Circular pipe
+  regime: declared variable domains
+ground_truth:
+  kind: analytical
+  verification:
+  - symbolic
+  - numerical
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - formulate
+  - calibrate
+  - rank_candidates
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - formulation
+  - calibration
+  - rank_candidates
+  - independent_validation
+  - report

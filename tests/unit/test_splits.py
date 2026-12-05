@@ -12,13 +12,16 @@ from rsrc.registry.loader import SeedRegistry
 
 SEEDS = Path(__file__).resolve().parents[2] / "data" / "seeds"
 
+ALL_SPLITS = {"train", "validation", "test", "eval"}
+TRAINING_SPLITS = {"train", "validation", "test"}
+
 
 def test_splits_are_deterministic_and_family_level() -> None:
     seeds = SeedRegistry(SEEDS).load_all()
     first = assign_splits(seeds)
     second = assign_splits(seeds)
     assert first == second
-    assert set(first.values()) <= {"train", "validation", "test"}
+    assert set(first.values()) <= ALL_SPLITS
     assert len(first) == len(seeds)
 
     by_fingerprint: dict[str, set[str]] = {}
@@ -30,13 +33,25 @@ def test_splits_are_deterministic_and_family_level() -> None:
 def test_every_split_is_populated() -> None:
     seeds = SeedRegistry(SEEDS).load_all()
     mapping = assign_splits(seeds)
-    assert set(mapping.values()) == {"train", "validation", "test"}
+    assert set(mapping.values()) == ALL_SPLITS
+
+
+def test_eval_holdout_is_isolated_and_sized() -> None:
+    seeds = SeedRegistry(SEEDS).load_all()
+    mapping = assign_splits(seeds)
+    eval_families = {family_key(seed) for seed in seeds if mapping[seed.seed_id] == "eval"}
+    assert len(eval_families) >= 20  # RSRC-EVAL acceptance: >= 20 isolated families
+    # The 80/10/10 ratios apply to the remaining training families.
+    training = [seed for seed in seeds if mapping[seed.seed_id] != "eval"]
+    training_families = {family_key(seed) for seed in training}
+    assert len(training_families) + len(eval_families) == len({family_key(s) for s in seeds})
 
 
 def test_split_manifest_records_counts_and_fingerprints() -> None:
     seeds = SeedRegistry(SEEDS).load_all()
     manifest = split_manifest(seeds)
-    assert manifest["counts"]["train"] + manifest["counts"]["validation"] + manifest["counts"]["test"] == len(seeds)
+    assert sum(manifest["counts"].values()) == len(seeds)
+    assert set(manifest["counts"]) == ALL_SPLITS
     assert len(manifest["by_seed"]) == len(seeds)
     assert len(manifest["by_fingerprint"]) == len({family_key(seed) for seed in seeds})
 

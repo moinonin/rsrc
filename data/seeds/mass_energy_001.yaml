@@ -1,0 +1,78 @@
+seed_id: mass_energy_001
+version: 1.0.0
+domain: quantum
+description: Recover the rest mass from mass-energy observations.
+problem_classes:
+- equation_discovery
+- parameter_estimation
+system:
+  type: explicit
+  expression: m*c**2
+  dependent: E
+variables:
+- name: m
+  symbol: m
+  role: independent
+  unit: kg
+  description: Rest mass
+  domain:
+    minimum: 1.0e-06
+    maximum: 0.01
+- name: c
+  symbol: c
+  role: parameter
+  unit: m/s
+  description: Light speed
+  domain:
+    minimum: 290000000.0
+    maximum: 310000000.0
+- name: E
+  symbol: E
+  role: dependent
+  unit: kg*m^2/s^2
+  description: Rest energy
+parameters:
+  c:
+    unit: m/s
+    description: Light speed
+    lower_bound: 290000000.0
+    upper_bound: 310000000.0
+    distribution: uniform
+constraints:
+- c > 0
+validity:
+  assumptions:
+  - Rest frame
+  regime: declared variable domains
+ground_truth:
+  kind: analytical
+  verification:
+  - symbolic
+  - numerical
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - formulate
+  - calibrate
+  - rank_candidates
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - formulation
+  - calibration
+  - rank_candidates
+  - independent_validation
+  - report

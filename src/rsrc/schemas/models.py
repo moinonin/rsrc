@@ -25,7 +25,7 @@ class DomainSpec(StrictModel):
     maximum_inclusive: bool = True
 
     @model_validator(mode="after")
-    def _ordered(self) -> "DomainSpec":
+    def _ordered(self) -> DomainSpec:
         if self.minimum is not None and self.maximum is not None and self.minimum > self.maximum:
             raise ValueError("domain minimum must not exceed maximum")
         return self
@@ -78,7 +78,7 @@ class ParameterSpec(StrictModel):
     distribution: Ocean = "uniform"
 
     @model_validator(mode="after")
-    def _bounds(self) -> "ParameterSpec":
+    def _bounds(self) -> ParameterSpec:
         if (
             self.lower_bound is not None
             and self.upper_bound is not None
@@ -93,8 +93,11 @@ class ParameterSpec(StrictModel):
         return self
 
 
+BoundaryKind = Literal["dirichlet", "periodic", "outflow", "neumann"]
+
+
 class SystemSpec(StrictModel):
-    type: Literal["explicit", "ode"]
+    type: Literal["explicit", "ode", "pde"]
     expression: str | None = None
     dependent: str | None = None
     state: list[str] = Field(default_factory=list)
@@ -102,15 +105,27 @@ class SystemSpec(StrictModel):
     indep: str = "t"
     t_span: tuple[float, float] | None = None
     y0: dict[str, float] = Field(default_factory=dict)
+    # PDE-only fields: a 1-D conservation balance
+    #   d(field)/dt + d(flux)/dx = d(diffusivity * d(field)/dx)/dx + source
+    # flux/diffusivity/source are strings for single-field laws and per-field
+    # mappings for multi-field laws.
+    time: str = "t"
+    fields: list[str] = Field(default_factory=list)
+    flux: str | dict[str, str] | None = None
+    diffusivity: str | dict[str, str] | None = None
+    source: str | dict[str, str] = "0"
+    initial: dict[str, str] = Field(default_factory=dict)
+    domain: tuple[float, float] | None = None
+    bc: BoundaryKind = "dirichlet"
 
     @model_validator(mode="after")
-    def _consistent(self) -> "SystemSpec":
+    def _consistent(self) -> SystemSpec:
         if self.type == "explicit":
             if not self.expression:
                 raise ValueError("explicit systems require an expression")
             if not self.dependent:
                 raise ValueError("explicit systems require a dependent variable")
-        else:
+        elif self.type == "ode":
             if not self.state:
                 raise ValueError("ode systems require state variables")
             if set(self.rhs) != set(self.state):
@@ -122,6 +137,24 @@ class SystemSpec(StrictModel):
             missing = set(self.state) - set(self.y0)
             if missing:
                 raise ValueError(f"ode y0 missing state variables: {sorted(missing)}")
+        else:
+            if not self.fields:
+                raise ValueError("pde systems require fields")
+            if set(self.initial) != set(self.fields):
+                raise ValueError(
+                    "pde initial conditions must have exactly one expression per field: "
+                    f"fields={sorted(self.fields)} initial={sorted(self.initial)}"
+                )
+            if self.flux is None:
+                raise ValueError("pde systems require a flux expression")
+            if self.t_span is None or len(self.t_span) != 2:
+                raise ValueError("pde systems require a t_span of length 2")
+            if self.t_span[0] >= self.t_span[1]:
+                raise ValueError("t_span must be increasing")
+            if self.domain is None or len(self.domain) != 2:
+                raise ValueError("pde systems require a spatial domain of length 2")
+            if self.domain[0] >= self.domain[1]:
+                raise ValueError("spatial domain must be increasing")
         return self
 
 
@@ -181,7 +214,7 @@ class SeedSpec(StrictModel):
     provenance: dict[str, Any] = Field(default_factory=dict)
 
     @model_validator(mode="after")
-    def _unique_and_consistent(self) -> "SeedSpec":
+    def _unique_and_consistent(self) -> SeedSpec:
         names = [v.name for v in self.variables]
         symbols = [v.sym for v in self.variables]
         if len(set(names)) != len(names):
@@ -200,6 +233,13 @@ class SeedSpec(StrictModel):
                 raise ValueError("ode state variables must be declared")
             if self.system.indep not in declared:
                 raise ValueError("ode independent variable must be declared")
+        else:
+            if set(self.system.fields) - declared:
+                raise ValueError("pde fields must be declared")
+            if self.system.indep not in declared:
+                raise ValueError("pde spatial variable must be declared")
+            if self.system.time not in declared:
+                raise ValueError("pde time variable must be declared")
         return self
 
     def variable(self, name: str) -> VariableSpec:

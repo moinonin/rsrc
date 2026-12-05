@@ -1,0 +1,78 @@
+seed_id: centripetal_acceleration_001
+version: 1.0.0
+domain: mechanics
+description: Recover the radius of circular motion from speed and acceleration observations.
+problem_classes:
+- equation_discovery
+- parameter_estimation
+system:
+  type: explicit
+  expression: v**2/r
+  dependent: a_c
+variables:
+- name: v
+  symbol: v
+  role: independent
+  unit: m/s
+  description: Tangential speed
+  domain:
+    minimum: 1.0
+    maximum: 50.0
+- name: r
+  symbol: r
+  role: parameter
+  unit: m
+  description: Radius
+  domain:
+    minimum: 0.5
+    maximum: 20.0
+- name: a_c
+  symbol: a_c
+  role: dependent
+  unit: m/s^2
+  description: Centripetal acceleration
+parameters:
+  r:
+    unit: m
+    description: Radius
+    lower_bound: 0.5
+    upper_bound: 20.0
+    distribution: uniform
+constraints:
+- r > 0
+validity:
+  assumptions:
+  - Uniform circular motion
+  regime: declared variable domains
+ground_truth:
+  kind: analytical
+  verification:
+  - symbolic
+  - numerical
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - formulate
+  - calibrate
+  - rank_candidates
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - formulation
+  - calibration
+  - rank_candidates
+  - independent_validation
+  - report

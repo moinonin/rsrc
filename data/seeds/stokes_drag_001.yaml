@@ -1,0 +1,94 @@
+seed_id: stokes_drag_001
+version: 1.0.0
+domain: fluid_mechanics
+description: Recover fluid viscosity from creeping-flow drag observations.
+problem_classes:
+- equation_discovery
+- parameter_estimation
+system:
+  type: explicit
+  expression: 6*pi*mu*r*v
+  dependent: F
+variables:
+- name: v
+  symbol: v
+  role: independent
+  unit: m/s
+  description: Relative speed
+  domain:
+    minimum: 0.001
+    maximum: 0.5
+- name: mu
+  symbol: mu
+  role: parameter
+  unit: Pa*s
+  description: Dynamic viscosity
+  domain:
+    minimum: 0.0005
+    maximum: 0.05
+- name: r
+  symbol: r
+  role: parameter
+  unit: m
+  description: Sphere radius
+  domain:
+    minimum: 0.0001
+    maximum: 0.01
+- name: F
+  symbol: F
+  role: dependent
+  unit: kg*m/s^2
+  description: Drag force
+parameters:
+  mu:
+    unit: Pa*s
+    description: Dynamic viscosity
+    lower_bound: 0.0005
+    upper_bound: 0.05
+    distribution: uniform
+  r:
+    unit: m
+    description: Sphere radius
+    lower_bound: 0.0001
+    upper_bound: 0.01
+    distribution: uniform
+constraints:
+- mu > 0
+- r > 0
+validity:
+  assumptions:
+  - Creeping flow (Re << 1)
+  - Rigid sphere
+  regime: declared variable domains
+ground_truth:
+  kind: analytical
+  verification:
+  - symbolic
+  - numerical
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - formulate
+  - calibrate
+  - rank_candidates
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - formulation
+  - calibration
+  - rank_candidates
+  - independent_validation
+  - report

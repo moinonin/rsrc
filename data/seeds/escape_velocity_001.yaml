@@ -1,0 +1,94 @@
+seed_id: escape_velocity_001
+version: 1.0.0
+domain: mechanics
+description: Recover the gravitational parameter from escape-speed and radius observations.
+problem_classes:
+- equation_discovery
+- parameter_estimation
+system:
+  type: explicit
+  expression: sqrt(2*G*M/r)
+  dependent: v_esc
+variables:
+- name: r
+  symbol: r
+  role: independent
+  unit: m
+  description: Radius
+  domain:
+    minimum: 1000000.0
+    maximum: 100000000.0
+- name: G
+  symbol: G
+  role: parameter
+  unit: m^3/(kg*s^2)
+  description: Gravitational constant
+  domain:
+    minimum: 6.0e-11
+    maximum: 7.0e-11
+- name: M
+  symbol: M
+  role: parameter
+  unit: kg
+  description: Body mass
+  domain:
+    minimum: 1.0e+23
+    maximum: 6.0e+24
+- name: v_esc
+  symbol: v_esc
+  role: dependent
+  unit: m/s
+  description: Escape speed
+parameters:
+  G:
+    unit: m^3/(kg*s^2)
+    description: Gravitational constant
+    lower_bound: 6.0e-11
+    upper_bound: 7.0e-11
+    distribution: uniform
+  M:
+    unit: kg
+    description: Body mass
+    lower_bound: 1.0e+23
+    upper_bound: 6.0e+24
+    distribution: uniform
+constraints:
+- G > 0
+- M > 0
+validity:
+  assumptions:
+  - Point-mass gravity
+  - No atmosphere
+  regime: declared variable domains
+ground_truth:
+  kind: analytical
+  verification:
+  - symbolic
+  - numerical
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - formulate
+  - calibrate
+  - rank_candidates
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - formulation
+  - calibration
+  - rank_candidates
+  - independent_validation
+  - report

@@ -1,0 +1,117 @@
+seed_id: planck_law_001
+version: 1.0.0
+domain: thermodynamics
+description: Recover Planck's constant from blackbody spectral-radiance observations.
+problem_classes:
+- equation_discovery
+- parameter_estimation
+system:
+  type: explicit
+  expression: (2*h*c**2/lam**5)/(exp(h*c/(lam*k*T)) - 1)
+  dependent: B
+variables:
+- name: lam
+  symbol: lam
+  role: independent
+  unit: m
+  description: Wavelength
+  domain:
+    minimum: 4.0e-07
+    maximum: 2.0e-06
+- name: T
+  symbol: T
+  role: independent
+  unit: K
+  description: Temperature
+  domain:
+    minimum: 1500.0
+    maximum: 4000.0
+- name: h
+  symbol: h
+  role: parameter
+  unit: kg*m^2/s
+  description: Planck constant
+  domain:
+    minimum: 5.0e-34
+    maximum: 7.0e-34
+- name: c
+  symbol: c
+  role: parameter
+  unit: m/s
+  description: Light speed
+  domain:
+    minimum: 290000000.0
+    maximum: 310000000.0
+- name: k
+  symbol: k
+  role: parameter
+  unit: kg*m^2/(s^2*K)
+  description: Boltzmann constant
+  domain:
+    minimum: 1.37e-23
+    maximum: 1.39e-23
+- name: B
+  symbol: B
+  role: dependent
+  unit: kg/(m*s^3)
+  description: Spectral radiance
+parameters:
+  h:
+    unit: kg*m^2/s
+    description: Planck constant
+    lower_bound: 5.0e-34
+    upper_bound: 7.0e-34
+    distribution: uniform
+  c:
+    unit: m/s
+    description: Light speed
+    lower_bound: 290000000.0
+    upper_bound: 310000000.0
+    distribution: uniform
+  k:
+    unit: kg*m^2/(s^2*K)
+    description: Boltzmann constant
+    lower_bound: 1.37e-23
+    upper_bound: 1.39e-23
+    distribution: uniform
+constraints:
+- h > 0
+- c > 0
+- k > 0
+validity:
+  assumptions:
+  - Blackbody radiation
+  - Thermal equilibrium
+  regime: declared variable domains
+ground_truth:
+  kind: analytical
+  verification:
+  - symbolic
+  - numerical
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 160
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - formulate
+  - calibrate
+  - rank_candidates
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - formulation
+  - calibration
+  - rank_candidates
+  - independent_validation
+  - report

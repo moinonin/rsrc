@@ -1,0 +1,108 @@
+seed_id: fick_second_001
+version: 1.0.0
+domain: fluid_mechanics
+description: Identify the diffusion coefficient from transient concentration profiles.
+problem_classes:
+- pde_identification
+- numerical_verification
+system:
+  type: pde
+  fields:
+  - c
+  flux: '0'
+  diffusivity: D
+  source: '0'
+  indep: x
+  time: t
+  domain:
+  - 0.0
+  - 1.0
+  t_span:
+  - 0.0
+  - 0.1
+  initial:
+    c: sin(pi*x)
+  bc: dirichlet
+variables:
+- name: x
+  symbol: x
+  role: independent
+  unit: m
+  description: Position
+  domain:
+    minimum: 0.0
+    maximum: 1.0
+- name: t
+  symbol: t
+  role: independent
+  unit: s
+  description: Time
+  domain:
+    minimum: 0.0
+    maximum: 0.1
+- name: D
+  symbol: D
+  role: parameter
+  unit: m^2/s
+  description: Diffusion coefficient
+  domain:
+    minimum: 0.01
+    maximum: 0.2
+- name: c
+  symbol: c
+  role: state
+  unit: mol/m^3
+  description: Concentration
+parameters:
+  D:
+    unit: m^2/s
+    description: Diffusion coefficient
+    lower_bound: 0.01
+    upper_bound: 0.2
+    distribution: uniform
+constraints:
+- D > 0
+validity:
+  assumptions:
+  - Fickian diffusion
+  - Dilute solution
+  - Zero-flux-like fixed ends
+  regime: x in [0.0, 1.0], t in [0.0, 0.1]
+ground_truth:
+  kind: analytical
+  method: pde_analytic_diffusion_sin
+  verification:
+  - symbolic
+  - numerical
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 1200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - simulate
+  - verify
+  - check_scales
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - simulation
+  - simulation:grid_32
+  - simulation:grid_64
+  - simulation:grid_128
+  - verification_gci
+  - verification_mms
+  - verification_conservation
+  - scale_audit
+  - independent_validation
+  - report

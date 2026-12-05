@@ -1,0 +1,120 @@
+seed_id: wave_equation_001
+version: 1.0.0
+domain: waves
+description: Identify the wave speed of a string from transient displacement observations.
+problem_classes:
+- pde_identification
+- numerical_verification
+system:
+  type: pde
+  fields:
+  - u
+  - v
+  flux:
+    u: -v
+    v: '0'
+  diffusivity:
+    u: '0'
+    v: c**2
+  source:
+    u: '0'
+    v: '0'
+  indep: x
+  time: t
+  domain:
+  - 0.0
+  - 1.0
+  t_span:
+  - 0.0
+  - 0.1
+  initial:
+    u: sin(pi*x)
+    v: '0'
+  bc: periodic
+variables:
+- name: x
+  symbol: x
+  role: independent
+  unit: m
+  description: Position
+  domain:
+    minimum: 0.0
+    maximum: 1.0
+- name: t
+  symbol: t
+  role: independent
+  unit: s
+  description: Time
+  domain:
+    minimum: 0.0
+    maximum: 0.1
+- name: c
+  symbol: c
+  role: parameter
+  unit: m/s
+  description: Wave speed
+  domain:
+    minimum: 0.5
+    maximum: 2.0
+- name: u
+  symbol: u
+  role: state
+  unit: m
+  description: Displacement
+- name: v
+  symbol: v
+  role: state
+  unit: m/s
+  description: Velocity
+parameters:
+  c:
+    unit: m/s
+    description: Wave speed
+    lower_bound: 0.5
+    upper_bound: 2.0
+    distribution: uniform
+constraints:
+- c > 0
+validity:
+  assumptions:
+  - Ideal string
+  - Small amplitude
+  regime: x in [0.0, 1.0], t in [0.0, 0.1]
+ground_truth:
+  kind: analytical
+  method: pde_analytic_wave_sin
+  verification:
+  - symbolic
+  - numerical
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 1200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - simulate
+  - verify
+  - check_scales
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - simulation
+  - simulation:grid_32
+  - simulation:grid_64
+  - simulation:grid_128
+  - verification_gci
+  - verification_mms
+  - verification_conservation
+  - scale_audit
+  - independent_validation
+  - report

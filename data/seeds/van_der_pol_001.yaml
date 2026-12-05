@@ -1,0 +1,95 @@
+seed_id: van_der_pol_001
+version: 1.0.0
+domain: dynamical_systems
+description: Identify the nonlinearity of a van der Pol oscillator from limit-cycle trajectories.
+problem_classes:
+- differential_equation_identification
+- parameter_estimation
+system:
+  type: ode
+  state:
+  - x
+  - v
+  rhs:
+    x: v
+    v: mu*(1 - x**2)*v - x
+  indep: t
+  t_span:
+  - 0.0
+  - 20.0
+  y0:
+    x: 1.0
+    v: 0.0
+variables:
+- name: t
+  symbol: t
+  role: independent
+  unit: s
+  description: Time
+  domain:
+    minimum: 0.0
+    maximum: 20.0
+- name: mu
+  symbol: mu
+  role: parameter
+  unit: '1'
+  description: Nonlinearity
+  domain:
+    minimum: 0.5
+    maximum: 2.0
+- name: x
+  symbol: x
+  role: state
+  unit: '1'
+  description: Position
+- name: v
+  symbol: v
+  role: state
+  unit: 1/s
+  description: Velocity
+parameters:
+  mu:
+    unit: '1'
+    description: Nonlinearity
+    lower_bound: 0.5
+    upper_bound: 2.0
+    distribution: uniform
+constraints:
+- mu > 0
+validity:
+  assumptions:
+  - Self-sustained oscillation
+  regime: t in [0.0, 20.0]
+ground_truth:
+  kind: numerical
+  method: scipy_solve_ivp_dop853
+  verification:
+  - convergence
+  - invariant
+  rtol: 1.0e-10
+  atol: 1.0e-12
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 256
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - simulate
+  - verify
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - simulation
+  - stiffness_analysis
+  - independent_validation
+  - report

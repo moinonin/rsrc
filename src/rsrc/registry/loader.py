@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
 
 import sympy as sp
 import yaml
@@ -112,7 +112,7 @@ def validate_seed(seed: SeedSpec) -> None:
         dependent_symbols = {str(s) for s in expression.free_symbols}
         if seed.system.dependent in dependent_symbols:
             raise SeedError("explicit expression must not reference its own dependent variable")
-    else:
+    elif seed.system.type == "ode":
         state = set(seed.system.state)
         if seed.system.indep not in symbols:
             raise SeedError("ode independent variable is not declared")
@@ -124,6 +124,33 @@ def validate_seed(seed: SeedSpec) -> None:
                 pass
         if state - set(symbols):
             raise SeedError("ode state variables must be declared")
+    else:
+        field_names = set(seed.system.fields)
+        if field_names - set(symbols):
+            raise SeedError("pde fields must be declared as variables")
+        if seed.system.indep not in symbols:
+            raise SeedError("pde spatial variable is not declared")
+        if seed.system.time not in symbols:
+            raise SeedError("pde time variable is not declared")
+        pde_symbols = [
+            symbol
+            for symbol in symbols
+            if symbol not in {seed.system.indep, seed.system.time} | field_names
+        ]
+        for label, value in (
+            ("flux", seed.system.flux),
+            ("diffusivity", seed.system.diffusivity),
+            ("source", seed.system.source),
+        ):
+            entries = value.items() if isinstance(value, dict) else [(None, value or "0")]
+            for field_name, expression_text in entries:
+                if isinstance(value, dict) and field_name not in field_names:
+                    raise SeedError(f"pde {label} references undeclared field {field_name!r}")
+                parse_expression(expression_text or "0", symbols)
+        for field_name, initial in seed.system.initial.items():
+            expression = parse_expression(initial, [seed.system.indep, *pde_symbols])
+            if field_name in {str(s) for s in expression.free_symbols}:
+                raise SeedError(f"initial condition for {field_name!r} must not reference the field")
 
     for constraint in seed.constraints:
         expression = parse_expression(constraint, symbols)
@@ -134,6 +161,18 @@ def validate_seed(seed: SeedSpec) -> None:
         raise SeedError("sample_count must be at least 2")
 
 
+def _canonical_pde_part(seed: SeedSpec, value: str | dict[str, str] | None) -> str:
+    """Canonical string for one PDE balance term (string or per-field mapping)."""
+    symbols = _allowed_symbols(seed)
+    if isinstance(value, dict):
+        inner = "|".join(
+            f"{field}:{canonicalize(parse_expression(text or '0', symbols))}"
+            for field, text in sorted(value.items())
+        )
+        return "{" + inner + "}"
+    return canonicalize(parse_expression(value or "0", symbols))
+
+
 def seed_fingerprint(seed: SeedSpec) -> str:
     """Family fingerprint: canonical math + role-normalized variables + lineage."""
     roles = {variable.sym: variable.role for variable in seed.variables}
@@ -141,12 +180,23 @@ def seed_fingerprint(seed: SeedSpec) -> str:
         assert seed.system.expression is not None
         expr = parse_expression(seed.system.expression, _allowed_symbols(seed))
         payload = canonicalize(expr)
-    else:
+    elif seed.system.type == "ode":
         canonical_rhs = []
         for state in seed.system.state:
             expr = parse_expression(seed.system.rhs[state], _allowed_symbols(seed))
             canonical_rhs.append(f"{state}:{canonicalize(expr)}")
         payload = ";".join(canonical_rhs)
+    else:
+        parts = [
+            _canonical_pde_part(seed, seed.system.flux),
+            _canonical_pde_part(seed, seed.system.diffusivity),
+            _canonical_pde_part(seed, seed.system.source),
+        ]
+        initial = "|".join(
+            f"{field}:{canonicalize(parse_expression(expr, _allowed_symbols(seed)))}"
+            for field, expr in sorted(seed.system.initial.items())
+        )
+        payload = f"pde[{seed.system.bc}]{'|'.join(parts)}#{initial}"
     payload += "|" + "|".join(f"{k}:{roles[k]}" for k in sorted(roles))
     payload += "|" + seed.domain
     return "sha256:" + hashlib.sha256(payload.encode()).hexdigest()
@@ -187,9 +237,42 @@ def expression_fingerprint_for_seed(seed: SeedSpec) -> str:
         return expression_fingerprint(
             parse_expression(seed.system.expression, _allowed_symbols(seed)), roles
         )
-    expressions = [
-        parse_expression(seed.system.rhs[state], _allowed_symbols(seed))
-        for state in seed.system.state
-    ]
+    if seed.system.type == "ode":
+        expressions = [
+            parse_expression(seed.system.rhs[state], _allowed_symbols(seed))
+            for state in seed.system.state
+        ]
+    else:
+        symbols = _allowed_symbols(seed)
+        expressions = [
+            parse_expression(seed.system.flux or "0", symbols) if not isinstance(
+                seed.system.flux, dict
+            ) else sp.Tuple(
+                *(
+                    parse_expression(seed.system.flux[f] or "0", symbols)
+                    for f in sorted(seed.system.flux)
+                )
+            ),
+            parse_expression(seed.system.diffusivity or "0", symbols) if not isinstance(
+                seed.system.diffusivity, dict
+            ) else sp.Tuple(
+                *(
+                    parse_expression(seed.system.diffusivity[f] or "0", symbols)
+                    for f in sorted(seed.system.diffusivity)
+                )
+            ),
+            parse_expression(seed.system.source or "0", symbols) if not isinstance(
+                seed.system.source, dict
+            ) else sp.Tuple(
+                *(
+                    parse_expression(seed.system.source[f] or "0", symbols)
+                    for f in sorted(seed.system.source)
+                )
+            ),
+            *(
+                parse_expression(seed.system.initial[field], symbols)
+                for field in sorted(seed.system.initial)
+            ),
+        ]
     combined = sp.Tuple(*expressions)
     return expression_fingerprint(combined, roles)

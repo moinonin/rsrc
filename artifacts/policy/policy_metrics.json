@@ -1,0 +1,61 @@
+{
+  "action_accuracy": {
+    "behavior_cloning": 0.648148,
+    "majority": 0.197531,
+    "rule": 0.853395
+  },
+  "action_distribution": {
+    "calibration": 73,
+    "dimensional_analysis": 113,
+    "formulation": 73,
+    "rank_candidates": 73,
+    "report": 108,
+    "scale_audit": 78,
+    "simulation": 50,
+    "validate_model": 30,
+    "validate_results": 5,
+    "verification": 45
+  },
+  "dataset": "data/releases/rsrc-v0.1.0/eval",
+  "discovery_success_rate": 0.574074,
+  "invalid_action_rate": 0.0,
+  "model": {
+    "bias": [
+      -0.03130966007464715,
+      4.115718523376763,
+      0.4809624401530981,
+      -0.8266672015059559,
+      -2.0164730193005185,
+      -0.5278142379068669,
+      -1.1944168447418708
+    ],
+    "domains": [
+      "algebra",
+      "calculus",
+      "chemistry",
+      "dynamical_systems",
+      "electromagnetism",
+      "mechanics",
+      "quantum",
+      "statistics",
+      "thermodynamics",
+      "waves"
+    ],
+    "epochs": 300,
+    "feature_version": "bc-features-1.0.0",
+    "labels": [
+      "calibration",
+      "dimensional_analysis",
+      "formulation",
+      "rank_candidates",
+      "scale_audit",
+      "simulation",
+      "verification"
+    ],
+    "learning_rate": 0.5,
+    "model": "behavior_cloning_softmax",
+    "training_examples": 448
+  },
+  "terminal_rate": 0.166667,
+  "transitions": 648
+}

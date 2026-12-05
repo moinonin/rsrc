@@ -1,0 +1,102 @@
+seed_id: bernoulli_001
+version: 1.0.0
+domain: fluid_mechanics
+description: Recover fluid density from pressure and speed observations along a streamline.
+problem_classes:
+- equation_discovery
+- parameter_estimation
+system:
+  type: explicit
+  expression: p1 + 0.5*rho*(v1**2 - v2**2)
+  dependent: p2
+variables:
+- name: v1
+  symbol: v1
+  role: independent
+  unit: m/s
+  description: Upstream speed
+  domain:
+    minimum: 0.1
+    maximum: 30.0
+- name: v2
+  symbol: v2
+  role: independent
+  unit: m/s
+  description: Downstream speed
+  domain:
+    minimum: 0.1
+    maximum: 30.0
+- name: p1
+  symbol: p1
+  role: parameter
+  unit: Pa
+  description: Upstream pressure
+  domain:
+    minimum: 90000.0
+    maximum: 110000.0
+- name: rho
+  symbol: rho
+  role: parameter
+  unit: kg/m^3
+  description: Density
+  domain:
+    minimum: 800.0
+    maximum: 1200.0
+- name: p2
+  symbol: p2
+  role: dependent
+  unit: Pa
+  description: Downstream pressure
+parameters:
+  p1:
+    unit: Pa
+    description: Upstream pressure
+    lower_bound: 90000.0
+    upper_bound: 110000.0
+    distribution: uniform
+  rho:
+    unit: kg/m^3
+    description: Density
+    lower_bound: 800.0
+    upper_bound: 1200.0
+    distribution: uniform
+constraints:
+- rho > 0
+validity:
+  assumptions:
+  - Inviscid flow
+  - Constant elevation
+  - Steady state
+  regime: declared variable domains
+ground_truth:
+  kind: analytical
+  verification:
+  - symbolic
+  - numerical
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - formulate
+  - calibrate
+  - rank_candidates
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - formulation
+  - calibration
+  - rank_candidates
+  - independent_validation
+  - report

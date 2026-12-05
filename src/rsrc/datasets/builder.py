@@ -13,6 +13,7 @@ from rsrc.datasets.splits import assign_splits, duplicate_families, family_key, 
 from rsrc.registry.loader import SeedRegistry
 from rsrc.schemas.models import DatasetManifest, PolicyTransition, SFTRecord
 from rsrc.storage.io import read_jsonl, write_json
+from rsrc.training.eval_items import build_eval_items
 from rsrc.training.policy import build_policy
 from rsrc.training.sft import build_sft
 
@@ -46,7 +47,8 @@ def load_bundles(data_root: Path | str) -> list[CorpusBundle]:
     for record in records:
         trajectory = record.get("trajectory") or []
         if not trajectory:
-            raise CorpusBuildError(f"experiment has no trajectory: {record['experiment_id']}")
+            # Only experiments executed through Rosolver contribute to corpora.
+            continue
         ref = str(trajectory[0]["result_ref"]).split("#")[0]
         events_path = root / ref
         if not events_path.exists():
@@ -62,7 +64,7 @@ def load_bundles(data_root: Path | str) -> list[CorpusBundle]:
 
 def build_corpus(
     data_root: Path | str,
-    target: Literal["sft", "policy", "all"] = "all",
+    target: Literal["sft", "policy", "eval", "all"] = "all",
     out_dir: Path | str | None = None,
     *,
     dataset_version: str = "0.1.0",
@@ -79,6 +81,20 @@ def build_corpus(
     fingerprints = {seed.seed_id: family_key(seed) for seed in seeds}
     split_map = assign_splits(seeds)
     write_splits(seeds, out / "splits.json", split_map)
+
+    # RSRC-EVAL families are a dedicated holdout: they never enter the training
+    # exports, and the eval export contains only those families.
+    all_eval_bundles = [b for b in bundles if split_map[b.record["seed_id"]] == "eval"]
+    all_training_bundles = [b for b in bundles if split_map[b.record["seed_id"]] != "eval"]
+    if target == "eval":
+        bundles = all_eval_bundles
+        if not bundles:
+            raise CorpusBuildError("no experiments belong to eval holdout families")
+    else:
+        bundles = all_training_bundles
+        if not bundles:
+            raise CorpusBuildError("no experiments outside the eval holdout")
+
     if split is not None:
         if split not in {"train", "validation", "test"}:
             raise CorpusBuildError(f"unknown split {split!r}")
@@ -145,6 +161,39 @@ def build_corpus(
         manifest_path = out / f"policy{suffix}.manifest.json"
         write_json(manifest_path, manifest.model_dump(mode="json"))
         results.append(CorpusResult("policy", path, manifest_path, len(transitions), split))
+
+    if target == "eval" or (target == "all" and all_eval_bundles):
+        items: list[dict[str, Any]] = []
+        for bundle in all_eval_bundles:
+            items.extend(
+                build_eval_items(
+                    bundle.record,
+                    bundle.events,
+                    bundle.ground_truth,
+                    bundle.record.get("evaluation") or None,
+                )
+            )
+        path = out / f"eval{suffix}.jsonl"
+        _write_jsonl(path, items)
+        families = sorted({item["family"] for item in items})
+        manifest = _manifest(
+            "rsrc-eval" + (f"-{split}" if split else ""),
+            dataset_version,
+            len(items),
+            bundles,
+            {
+                "kinds": _counts(item["kind"] for item in items),
+                "families": len(families),
+                "robustness_items": sum(1 for item in items if item["robustness"]),
+                "holdout_isolated": bool(all_eval_bundles)
+                and all(split_map[b.record["seed_id"]] == "eval" for b in all_eval_bundles),
+            },
+            splits=splits,
+            fingerprints=fingerprints,
+        )
+        manifest_path = out / f"eval{suffix}.manifest.json"
+        write_json(manifest_path, manifest.model_dump(mode="json"))
+        results.append(CorpusResult("eval", path, manifest_path, len(items), split))
 
     return results
 

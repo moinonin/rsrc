@@ -1,0 +1,108 @@
+seed_id: hydrostatic_001
+version: 1.0.0
+domain: fluid_mechanics
+description: Recover fluid density from depth and pressure observations.
+problem_classes:
+- equation_discovery
+- parameter_estimation
+system:
+  type: explicit
+  expression: p0 + rho*g*h
+  dependent: p
+variables:
+- name: h
+  symbol: h
+  role: independent
+  unit: m
+  description: Depth
+  domain:
+    minimum: 0.1
+    maximum: 100.0
+- name: p0
+  symbol: p0
+  role: parameter
+  unit: Pa
+  description: Surface pressure
+  domain:
+    minimum: 95000.0
+    maximum: 105000.0
+- name: rho
+  symbol: rho
+  role: parameter
+  unit: kg/m^3
+  description: Density
+  domain:
+    minimum: 800.0
+    maximum: 1200.0
+- name: g
+  symbol: g
+  role: parameter
+  unit: m/s^2
+  description: Gravitational acceleration
+  domain:
+    minimum: 9.5
+    maximum: 10.0
+- name: p
+  symbol: p
+  role: dependent
+  unit: Pa
+  description: Pressure
+parameters:
+  p0:
+    unit: Pa
+    description: Surface pressure
+    lower_bound: 95000.0
+    upper_bound: 105000.0
+    distribution: uniform
+  rho:
+    unit: kg/m^3
+    description: Density
+    lower_bound: 800.0
+    upper_bound: 1200.0
+    distribution: uniform
+  g:
+    unit: m/s^2
+    description: Gravitational acceleration
+    lower_bound: 9.5
+    upper_bound: 10.0
+    distribution: uniform
+constraints:
+- rho > 0
+- g > 0
+validity:
+  assumptions:
+  - Static fluid
+  - Constant density
+  regime: declared variable domains
+ground_truth:
+  kind: analytical
+  verification:
+  - symbolic
+  - numerical
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - formulate
+  - calibrate
+  - rank_candidates
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - formulation
+  - calibration
+  - rank_candidates
+  - independent_validation
+  - report

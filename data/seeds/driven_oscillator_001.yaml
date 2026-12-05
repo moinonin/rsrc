@@ -1,0 +1,140 @@
+seed_id: driven_oscillator_001
+version: 1.0.0
+domain: mechanics
+description: Identify damping, natural frequency, and drive of a forced harmonic oscillator.
+problem_classes:
+- differential_equation_identification
+- parameter_estimation
+system:
+  type: ode
+  state:
+  - x
+  - v
+  rhs:
+    x: v
+    v: F0*cos(w*t) - 2*gamma*v - w0**2*x
+  indep: t
+  t_span:
+  - 0.0
+  - 20.0
+  y0:
+    x: 0.0
+    v: 0.0
+variables:
+- name: t
+  symbol: t
+  role: independent
+  unit: s
+  description: Time
+  domain:
+    minimum: 0.0
+    maximum: 20.0
+- name: gamma
+  symbol: gamma
+  role: parameter
+  unit: 1/s
+  description: Damping rate
+  domain:
+    minimum: 0.1
+    maximum: 0.5
+- name: w0
+  symbol: w0
+  role: parameter
+  unit: 1/s
+  description: Natural frequency
+  domain:
+    minimum: 1.0
+    maximum: 3.0
+- name: F0
+  symbol: F0
+  role: parameter
+  unit: m/s^2
+  description: Drive amplitude
+  domain:
+    minimum: 0.1
+    maximum: 1.0
+- name: w
+  symbol: w
+  role: parameter
+  unit: 1/s
+  description: Drive frequency
+  domain:
+    minimum: 0.5
+    maximum: 2.5
+- name: x
+  symbol: x
+  role: state
+  unit: m
+  description: Displacement
+- name: v
+  symbol: v
+  role: state
+  unit: m/s
+  description: Velocity
+parameters:
+  gamma:
+    unit: 1/s
+    description: Damping rate
+    lower_bound: 0.1
+    upper_bound: 0.5
+    distribution: uniform
+  w0:
+    unit: 1/s
+    description: Natural frequency
+    lower_bound: 1.0
+    upper_bound: 3.0
+    distribution: uniform
+  F0:
+    unit: m/s^2
+    description: Drive amplitude
+    lower_bound: 0.1
+    upper_bound: 1.0
+    distribution: uniform
+  w:
+    unit: 1/s
+    description: Drive frequency
+    lower_bound: 0.5
+    upper_bound: 2.5
+    distribution: uniform
+constraints:
+- gamma > 0
+- w0 > 0
+- w > 0
+validity:
+  assumptions:
+  - Linear viscous damping
+  - Harmonic drive
+  regime: t in [0.0, 20.0]
+ground_truth:
+  kind: numerical
+  method: scipy_solve_ivp_dop853
+  verification:
+  - convergence
+  - invariant
+  rtol: 1.0e-10
+  atol: 1.0e-12
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 256
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - simulate
+  - verify
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - simulation
+  - stiffness_analysis
+  - independent_validation
+  - report

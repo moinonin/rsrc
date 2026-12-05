@@ -1,0 +1,126 @@
+seed_id: two_compartment_pk_001
+version: 1.0.0
+domain: chemistry
+description: Identify distribution and elimination rates of a two-compartment pharmacokinetic model.
+problem_classes:
+- differential_equation_identification
+- parameter_estimation
+system:
+  type: ode
+  state:
+  - C1
+  - C2
+  rhs:
+    C1: -(k10 + k12)*C1 + k21*C2
+    C2: k12*C1 - k21*C2
+  indep: t
+  t_span:
+  - 0.0
+  - 24.0
+  y0:
+    C1: 1.0
+    C2: 0.0
+variables:
+- name: t
+  symbol: t
+  role: independent
+  unit: s
+  description: Time
+  domain:
+    minimum: 0.0
+    maximum: 24.0
+- name: k10
+  symbol: k10
+  role: parameter
+  unit: 1/s
+  description: Elimination rate
+  domain:
+    minimum: 0.05
+    maximum: 0.3
+- name: k12
+  symbol: k12
+  role: parameter
+  unit: 1/s
+  description: Central-to-peripheral rate
+  domain:
+    minimum: 0.05
+    maximum: 0.3
+- name: k21
+  symbol: k21
+  role: parameter
+  unit: 1/s
+  description: Peripheral-to-central rate
+  domain:
+    minimum: 0.05
+    maximum: 0.3
+- name: C1
+  symbol: C1
+  role: state
+  unit: mol/m^3
+  description: Central concentration
+- name: C2
+  symbol: C2
+  role: state
+  unit: mol/m^3
+  description: Peripheral concentration
+parameters:
+  k10:
+    unit: 1/s
+    description: Elimination rate
+    lower_bound: 0.05
+    upper_bound: 0.3
+    distribution: uniform
+  k12:
+    unit: 1/s
+    description: Central-to-peripheral rate
+    lower_bound: 0.05
+    upper_bound: 0.3
+    distribution: uniform
+  k21:
+    unit: 1/s
+    description: Peripheral-to-central rate
+    lower_bound: 0.05
+    upper_bound: 0.3
+    distribution: uniform
+constraints:
+- k10 > 0
+- k12 > 0
+- k21 > 0
+validity:
+  assumptions:
+  - Linear mammillary compartment model
+  - IV bolus dose
+  regime: t in [0.0, 24.0]
+ground_truth:
+  kind: numerical
+  method: scipy_solve_ivp_dop853
+  verification:
+  - convergence
+  - invariant
+  rtol: 1.0e-10
+  atol: 1.0e-12
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 256
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - simulate
+  - verify
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - simulation
+  - stiffness_analysis
+  - independent_validation
+  - report

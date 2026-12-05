@@ -1,0 +1,94 @@
+seed_id: archimedes_001
+version: 1.0.0
+domain: fluid_mechanics
+description: Recover fluid density from buoyant-force and displaced-volume observations.
+problem_classes:
+- equation_discovery
+- parameter_estimation
+system:
+  type: explicit
+  expression: rho*g*V
+  dependent: Fb
+variables:
+- name: V
+  symbol: V
+  role: independent
+  unit: m^3
+  description: Displaced volume
+  domain:
+    minimum: 0.0001
+    maximum: 0.01
+- name: rho
+  symbol: rho
+  role: parameter
+  unit: kg/m^3
+  description: Fluid density
+  domain:
+    minimum: 800.0
+    maximum: 1200.0
+- name: g
+  symbol: g
+  role: parameter
+  unit: m/s^2
+  description: Gravitational acceleration
+  domain:
+    minimum: 9.5
+    maximum: 10.0
+- name: Fb
+  symbol: Fb
+  role: dependent
+  unit: kg*m/s^2
+  description: Buoyant force
+parameters:
+  rho:
+    unit: kg/m^3
+    description: Fluid density
+    lower_bound: 800.0
+    upper_bound: 1200.0
+    distribution: uniform
+  g:
+    unit: m/s^2
+    description: Gravitational acceleration
+    lower_bound: 9.5
+    upper_bound: 10.0
+    distribution: uniform
+constraints:
+- rho > 0
+- g > 0
+validity:
+  assumptions:
+  - Fully submerged body
+  - Static fluid
+  regime: declared variable domains
+ground_truth:
+  kind: analytical
+  verification:
+  - symbolic
+  - numerical
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - formulate
+  - calibrate
+  - rank_candidates
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - formulation
+  - calibration
+  - rank_candidates
+  - independent_validation
+  - report

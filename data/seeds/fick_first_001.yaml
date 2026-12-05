@@ -1,0 +1,108 @@
+seed_id: fick_first_001
+version: 1.0.0
+domain: fluid_mechanics
+description: Recover the diffusion coefficient from concentration-gradient flux observations.
+problem_classes:
+- equation_discovery
+- parameter_estimation
+system:
+  type: explicit
+  expression: D*(c1 - c2)/L
+  dependent: J
+variables:
+- name: c1
+  symbol: c1
+  role: independent
+  unit: mol/m^3
+  description: Upstream concentration
+  domain:
+    minimum: 0.1
+    maximum: 10.0
+- name: D
+  symbol: D
+  role: parameter
+  unit: m^2/s
+  description: Diffusion coefficient
+  domain:
+    minimum: 1.0e-10
+    maximum: 1.0e-08
+- name: c2
+  symbol: c2
+  role: parameter
+  unit: mol/m^3
+  description: Downstream concentration
+  domain:
+    minimum: 0.0
+    maximum: 0.05
+- name: L
+  symbol: L
+  role: parameter
+  unit: m
+  description: Membrane thickness
+  domain:
+    minimum: 0.0001
+    maximum: 0.001
+- name: J
+  symbol: J
+  role: dependent
+  unit: mol/(m^2*s)
+  description: Diffusive flux
+parameters:
+  D:
+    unit: m^2/s
+    description: Diffusion coefficient
+    lower_bound: 1.0e-10
+    upper_bound: 1.0e-08
+    distribution: uniform
+  c2:
+    unit: mol/m^3
+    description: Downstream concentration
+    lower_bound: 0.0
+    upper_bound: 0.05
+    distribution: uniform
+  L:
+    unit: m
+    description: Membrane thickness
+    lower_bound: 0.0001
+    upper_bound: 0.001
+    distribution: uniform
+constraints:
+- D > 0
+- L > 0
+validity:
+  assumptions:
+  - Steady diffusion
+  - Dilute solution
+  regime: declared variable domains
+ground_truth:
+  kind: analytical
+  verification:
+  - symbolic
+  - numerical
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - formulate
+  - calibrate
+  - rank_candidates
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - formulation
+  - calibration
+  - rank_candidates
+  - independent_validation
+  - report

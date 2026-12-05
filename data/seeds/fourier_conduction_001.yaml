@@ -1,0 +1,123 @@
+seed_id: fourier_conduction_001
+version: 1.0.0
+domain: heat_transfer
+description: Recover thermal conductivity from conduction heat-flux observations.
+problem_classes:
+- equation_discovery
+- parameter_estimation
+system:
+  type: explicit
+  expression: k*A*(T1 - T2)/L
+  dependent: q
+variables:
+- name: T1
+  symbol: T1
+  role: independent
+  unit: K
+  description: Hot-side temperature
+  domain:
+    minimum: 320.0
+    maximum: 400.0
+- name: k
+  symbol: k
+  role: parameter
+  unit: kg*m/(s^3*K)
+  description: Thermal conductivity
+  domain:
+    minimum: 0.1
+    maximum: 400.0
+- name: A
+  symbol: A
+  role: parameter
+  unit: m^2
+  description: Cross-section area
+  domain:
+    minimum: 0.001
+    maximum: 0.1
+- name: T2
+  symbol: T2
+  role: parameter
+  unit: K
+  description: Cold-side temperature
+  domain:
+    minimum: 280.0
+    maximum: 310.0
+- name: L
+  symbol: L
+  role: parameter
+  unit: m
+  description: Wall thickness
+  domain:
+    minimum: 0.005
+    maximum: 0.05
+- name: q
+  symbol: q
+  role: dependent
+  unit: kg*m^2/s^3
+  description: Heat rate
+parameters:
+  k:
+    unit: kg*m/(s^3*K)
+    description: Thermal conductivity
+    lower_bound: 0.1
+    upper_bound: 400.0
+    distribution: uniform
+  A:
+    unit: m^2
+    description: Cross-section area
+    lower_bound: 0.001
+    upper_bound: 0.1
+    distribution: uniform
+  T2:
+    unit: K
+    description: Cold-side temperature
+    lower_bound: 280.0
+    upper_bound: 310.0
+    distribution: uniform
+  L:
+    unit: m
+    description: Wall thickness
+    lower_bound: 0.005
+    upper_bound: 0.05
+    distribution: uniform
+constraints:
+- k > 0
+- A > 0
+- L > 0
+validity:
+  assumptions:
+  - Steady one-dimensional conduction
+  - Constant conductivity
+  regime: declared variable domains
+ground_truth:
+  kind: analytical
+  verification:
+  - symbolic
+  - numerical
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - formulate
+  - calibrate
+  - rank_candidates
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - formulation
+  - calibration
+  - rank_candidates
+  - independent_validation
+  - report

@@ -1,0 +1,79 @@
+seed_id: resonance_001
+version: 1.0.0
+domain: waves
+description: Recover inductance and capacitance of an LC tank from resonance observations.
+problem_classes:
+- equation_discovery
+- parameter_estimation
+system:
+  type: explicit
+  expression: 1/(2*pi*sqrt(L*C))
+  dependent: f0
+variables:
+- name: L
+  symbol: L
+  role: independent
+  unit: kg*m^2/(A^2*s^2)
+  description: Inductance
+  domain:
+    minimum: 1.0e-06
+    maximum: 0.001
+- name: C
+  symbol: C
+  role: parameter
+  unit: s^4*A^2/(kg*m^2)
+  description: Capacitance
+  domain:
+    minimum: 1.0e-09
+    maximum: 1.0e-06
+- name: f0
+  symbol: f0
+  role: dependent
+  unit: 1/s
+  description: Resonant frequency
+parameters:
+  C:
+    unit: s^4*A^2/(kg*m^2)
+    description: Capacitance
+    lower_bound: 1.0e-09
+    upper_bound: 1.0e-06
+    distribution: uniform
+constraints:
+- C > 0
+validity:
+  assumptions:
+  - Ideal LC tank
+  - Low losses
+  regime: declared variable domains
+ground_truth:
+  kind: analytical
+  verification:
+  - symbolic
+  - numerical
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - formulate
+  - calibrate
+  - rank_candidates
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - formulation
+  - calibration
+  - rank_candidates
+  - independent_validation
+  - report

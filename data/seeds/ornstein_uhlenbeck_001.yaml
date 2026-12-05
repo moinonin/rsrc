@@ -1,0 +1,102 @@
+seed_id: ornstein_uhlenbeck_001
+version: 1.0.0
+domain: dynamical_systems
+description: Identify the mean-reversion rate and level of an Ornstein-Uhlenbeck drift process.
+problem_classes:
+- differential_equation_identification
+- parameter_estimation
+system:
+  type: ode
+  state:
+  - x
+  rhs:
+    x: -theta*(x - mu)
+  indep: t
+  t_span:
+  - 0.0
+  - 10.0
+  y0:
+    x: 2.0
+variables:
+- name: t
+  symbol: t
+  role: independent
+  unit: s
+  description: Time
+  domain:
+    minimum: 0.0
+    maximum: 10.0
+- name: theta
+  symbol: theta
+  role: parameter
+  unit: 1/s
+  description: Mean-reversion rate
+  domain:
+    minimum: 0.1
+    maximum: 1.0
+- name: mu
+  symbol: mu
+  role: parameter
+  unit: '1'
+  description: Mean level
+  domain:
+    minimum: 0.5
+    maximum: 1.5
+- name: x
+  symbol: x
+  role: state
+  unit: '1'
+  description: State
+parameters:
+  theta:
+    unit: 1/s
+    description: Mean-reversion rate
+    lower_bound: 0.1
+    upper_bound: 1.0
+    distribution: uniform
+  mu:
+    unit: '1'
+    description: Mean level
+    lower_bound: 0.5
+    upper_bound: 1.5
+    distribution: uniform
+constraints:
+- theta > 0
+validity:
+  assumptions:
+  - Drift skeleton of the OU process
+  - Constant noise intensity
+  regime: t in [0.0, 10.0]
+ground_truth:
+  kind: numerical
+  method: scipy_solve_ivp_dop853
+  verification:
+  - convergence
+  - invariant
+  rtol: 1.0e-10
+  atol: 1.0e-12
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 256
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - simulate
+  - verify
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - simulation
+  - stiffness_analysis
+  - independent_validation
+  - report

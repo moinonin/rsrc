@@ -135,8 +135,7 @@ def interpretation_answer(record: dict[str, Any]) -> str:
 
 
 def result_interpretation_answer(summary: dict[str, Any]) -> str:
-    status = summary.get("status")
-    tool = summary.get("tool")
+    status = str(summary.get("status") or "unknown")
     if "calibrated_equation" in summary:
         return (
             f"The calibration {status.lower()}. The fitted relationship is "

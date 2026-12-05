@@ -1,0 +1,80 @@
+seed_id: pendulum_001
+version: 1.0.0
+domain: mechanics
+description: Recover the gravitational acceleration from pendulum length and period observations.
+problem_classes:
+- equation_discovery
+- parameter_estimation
+system:
+  type: explicit
+  expression: 2*pi*sqrt(L/g)
+  dependent: T
+variables:
+- name: L
+  symbol: L
+  role: independent
+  unit: m
+  description: Pendulum length
+  domain:
+    minimum: 0.1
+    maximum: 5.0
+- name: g
+  symbol: g
+  role: parameter
+  unit: m/s^2
+  description: Gravitational acceleration
+  domain:
+    minimum: 9.5
+    maximum: 10.0
+- name: T
+  symbol: T
+  role: dependent
+  unit: s
+  description: Period
+parameters:
+  g:
+    unit: m/s^2
+    description: Gravitational acceleration
+    lower_bound: 9.5
+    upper_bound: 10.0
+    distribution: uniform
+constraints:
+- g > 0
+validity:
+  assumptions:
+  - Small-angle oscillations
+  - Point mass
+  - Massless rod
+  regime: declared variable domains
+ground_truth:
+  kind: analytical
+  verification:
+  - symbolic
+  - numerical
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - formulate
+  - calibrate
+  - rank_candidates
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - formulation
+  - calibration
+  - rank_candidates
+  - independent_validation
+  - report

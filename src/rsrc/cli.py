@@ -4,20 +4,27 @@ from __future__ import annotations
 
 import argparse
 import json
-import sys
 from pathlib import Path
 from typing import Any
 
 from rsrc import GENERATOR_VERSION, __version__
 from rsrc.datasets.builder import CorpusBuildError, build_corpus
-from rsrc.execution.runner import TrajectoryError, run_batch
+from rsrc.datasets.release import ReleaseError, export_release
+from rsrc.evaluation.evaluator import evaluate_batch
+from rsrc.execution.runner import TrajectoryError, replay_experiment, run_batch
 from rsrc.generators.factory import generate_batch
 from rsrc.generators.scenarios import ScenarioError, matrix_overrides
 from rsrc.llm.ollama_client import (
     DEFAULT_MODEL,
     OllamaConfigError,
     OllamaRequestError,
+)
+from rsrc.llm.ollama_client import (
     chat as ollama_chat,
+)
+from rsrc.quality.capability_matrix import (
+    _capability_matrix_markdown,
+    build_capability_matrix,
 )
 from rsrc.registry.loader import SeedError, SeedRegistry, seed_fingerprint
 from rsrc.schemas.models import export_json_schemas
@@ -105,7 +112,7 @@ def cmd_generate(args: argparse.Namespace) -> int:
     try:
         scenario_sets: list[dict[str, Any] | None] = [None]
         if args.matrix:
-            scenario_sets = matrix_overrides(args.matrix, args.generation_config)
+            scenario_sets = list(matrix_overrides(args.matrix, args.generation_config))
         elif args.scenario:
             scenario_sets = [{"scenario": args.scenario}]
         if overrides:
@@ -157,6 +164,16 @@ def cmd_generate(args: argparse.Namespace) -> int:
 
 def cmd_run(args: argparse.Namespace) -> int:
     try:
+        if args.replay:
+            outcome = replay_experiment(args.replay, _data_root(args), _seeds_root(args))
+            _print(outcome, args.json)
+            if not args.json:
+                verdict = "match" if outcome["match"] else "MISMATCH"
+                print(
+                    f"replay {outcome['experiment_id']}: {verdict} "
+                    f"({outcome['events_compared']} events compared)"
+                )
+            return 0 if outcome["match"] else 1
         results = run_batch(
             _data_root(args),
             _seeds_root(args),
@@ -171,27 +188,28 @@ def cmd_run(args: argparse.Namespace) -> int:
         _print({"ok": False, "error": f"{type(exc).__name__}: {exc}"}, args.json)
         return 1
 
+    trajectory_rows: list[dict[str, Any]] = [
+        {
+            "experiment_id": result.experiment_id,
+            "seed_id": result.seed_id,
+            "trajectory_ref": result.trajectory_ref,
+            "actions": result.actions,
+            "failed": result.failed,
+        }
+        for result in results
+    ]
     payload = {
         "ok": True,
         "experiments": len(results),
         "actions": sum(result.actions for result in results),
         "failed": sum(result.failed for result in results),
-        "trajectories": [
-            {
-                "experiment_id": result.experiment_id,
-                "seed_id": result.seed_id,
-                "trajectory_ref": result.trajectory_ref,
-                "actions": result.actions,
-                "failed": result.failed,
-            }
-            for result in results
-        ],
+        "trajectories": trajectory_rows,
     }
     if args.json:
         _print(payload, True)
     else:
         print(f"recorded {payload['actions']} Rosolver actions across {payload['experiments']} experiments")
-        for item in payload["trajectories"]:
+        for item in trajectory_rows:
             print(
                 f"{item['experiment_id']}  {item['seed_id']:<26} "
                 f"{item['actions']} actions  {item['failed']} failed  {item['trajectory_ref']}"
@@ -215,23 +233,21 @@ def cmd_dataset(args: argparse.Namespace) -> int:
     except Exception as exc:
         _print({"ok": False, "error": f"{type(exc).__name__}: {exc}"}, args.json)
         return 1
-    payload = {
-        "ok": True,
-        "datasets": [
-            {
-                "target": result.target,
-                "path": str(result.path),
-                "manifest": str(result.manifest_path),
-                "count": result.count,
-                "split": result.split,
-            }
-            for result in results
-        ],
-    }
+    dataset_rows: list[dict[str, Any]] = [
+        {
+            "target": result.target,
+            "path": str(result.path),
+            "manifest": str(result.manifest_path),
+            "count": result.count,
+            "split": result.split,
+        }
+        for result in results
+    ]
+    payload = {"ok": True, "datasets": dataset_rows}
     if args.json:
         _print(payload, True)
     else:
-        for item in payload["datasets"]:
+        for item in dataset_rows:
             print(f"{item['target']}: {item['count']} records -> {item['path']}")
     return 0
 
@@ -287,6 +303,8 @@ def _contains_ground_truth(value: Any) -> bool:
 
 def cmd_quality(args: argparse.Namespace) -> int:
     root = Path(args.dataset)
+    if (root / "MANIFEST.json").exists():
+        return _quality_release(root, args)
     raw = root / "raw" / "experiments.jsonl" if (root / "raw").exists() else root / "experiments.jsonl"
     records = read_jsonl(raw)
     issues: list[str] = []
@@ -336,6 +354,151 @@ def cmd_quality(args: argparse.Namespace) -> int:
     }
     _print(payload, args.json)
     return 0 if not issues else 1
+
+
+def cmd_capability_matrix(args: argparse.Namespace) -> int:
+    try:
+        payload = build_capability_matrix(_seeds_root(args))
+    except Exception as exc:
+        _print({"ok": False, "error": f"{type(exc).__name__}: {exc}"}, args.json)
+        return 1
+    if args.out:
+        out_path = Path(args.out)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(_capability_matrix_markdown(payload) + "\n", encoding="utf-8")
+        payload["written_to"] = str(out_path)
+    _print(payload, args.json)
+    return 0
+
+
+def cmd_evaluate(args: argparse.Namespace) -> int:
+    try:
+        payload = evaluate_batch(
+            _data_root(args),
+            experiment_ids=args.experiment or None,
+            limit=args.limit,
+        )
+    except Exception as exc:
+        _print({"ok": False, "error": f"{type(exc).__name__}: {exc}"}, args.json)
+        return 1
+    if args.json:
+        _print(payload, True)
+    else:
+        print(
+            f"evaluated {payload['evaluated']} experiments "
+            f"({payload['unevaluated']} without trajectories)"
+        )
+        for decision, count in payload["decisions"].items():
+            print(f"  {decision}: {count}")
+        if payload["mean_calibration_r2"] is not None:
+            print(f"  mean calibration R^2: {payload['mean_calibration_r2']}")
+    return 0
+
+
+def _quality_release(root: Path, args: argparse.Namespace) -> int:
+    """Quality gate for an exported release: hashes, schemas, and leakage."""
+    import hashlib
+
+    from rsrc.schemas.models import PolicyTransition, SFTRecord
+    from rsrc.training.baselines import normalize_action
+
+    issues: list[str] = []
+    manifest = json.loads((root / "MANIFEST.json").read_text())
+
+    for relative, recorded in manifest.get("file_hashes", {}).items():
+        path = root / relative
+        if not path.exists():
+            issues.append(f"missing release file: {relative}")
+            continue
+        digest = "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
+        if digest != recorded:
+            issues.append(f"hash mismatch: {relative}")
+
+    counts: dict[str, int] = {}
+    for name, model in (
+        ("sft/sft.jsonl", SFTRecord),
+        ("policy/policy.jsonl", PolicyTransition),
+    ):
+        path = root / name
+        if not path.exists():
+            issues.append(f"missing export: {name}")
+            continue
+        rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+        counts[name] = len(rows)
+        for row in rows:
+            try:
+                model.model_validate(row)
+            except Exception as exc:
+                issues.append(f"{name}: invalid record: {exc}")
+                break
+        if name.endswith("sft.jsonl"):
+            for row in rows:
+                call = next(
+                    (
+                        message["content"]
+                        for message in row["messages"]
+                        if message["role"] == "assistant" and message["content"].startswith("{")
+                    ),
+                    None,
+                )
+                if call is None:
+                    continue
+                try:
+                    payload = json.loads(call)
+                except json.JSONDecodeError:
+                    issues.append(f"{name}: unparseable tool call in {row['sample_id']}")
+                    continue
+                tool = str(payload.get("tool", ""))
+                action = str(payload.get("action", tool))
+                if normalize_action(action) not in {"capabilities", "dimensional_analysis",
+                                                    "formulation", "validate_model", "calibration",
+                                                    "rank_candidates", "simulation", "verification",
+                                                    "scale_audit", "claim_audit",
+                                                    "screen_candidates", "validate_results",
+                                                    "report", "project", "import_external"}:
+                    issues.append(f"{name}: unknown tool action {action!r}")
+                    break
+
+    leakage = manifest.get("leakage_audit", {})
+    if not leakage.get("clean", False):
+        issues.append(f"leakage audit failed: {leakage.get('incidents')}")
+    duplicates = manifest.get("duplicate_families", {})
+    total_families = sum(manifest.get("splits", {}).get("counts", {}).values()) or 1
+    if len(duplicates) / total_families > 0.02:
+        issues.append(f"duplicate family rate above 2%: {len(duplicates)}/{total_families}")
+
+    payload = {
+        "ok": not issues,
+        "release": str(root),
+        "release_version": manifest.get("release", {}).get("version"),
+        "counts": counts,
+        "leakage_clean": leakage.get("clean", False),
+        "duplicate_families": len(duplicates),
+        "issues": issues,
+    }
+    _print(payload, args.json)
+    return 0 if not issues else 1
+
+
+def cmd_export(args: argparse.Namespace) -> int:
+    try:
+        payload = export_release(_data_root(args), args.version, _seeds_root(args))
+    except ReleaseError as exc:
+        _print({"ok": False, "error": str(exc)}, args.json)
+        return 1
+    except Exception as exc:
+        _print({"ok": False, "error": f"{type(exc).__name__}: {exc}"}, args.json)
+        return 1
+    if args.json:
+        _print(payload, True)
+    else:
+        print(f"release written to {payload['release']}")
+        for item in payload["exports"]:
+            print(f"  {item['target']}: {item['count']} records -> {item['file']}")
+        print(f"  leakage clean: {payload['leakage']['clean']}")
+        print(f"  duplicate families: {payload['duplicate_families']}")
+        print(f"  hashed files: {payload['files']}")
+    return 0
 
 
 def cmd_llm(args: argparse.Namespace) -> int:
@@ -405,15 +568,28 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--input", default=None)
     run.add_argument("--experiment", action="append")
     run.add_argument("--limit", type=int)
+    run.add_argument("--replay")
     run.add_argument("--backend", default="rosolver")
     run.add_argument("--seeds-root", default="data/seeds")
     _add_common(run)
     run.set_defaults(func=cmd_run)
 
+    capability = sub.add_parser("capability-matrix", help="report seed domain x tool coverage")
+    capability.add_argument("--out")
+    capability.add_argument("--seeds-root", default="data/seeds")
+    _add_common(capability)
+    capability.set_defaults(func=cmd_capability_matrix)
+
+    evaluate = sub.add_parser("evaluate", help="score recorded experiments against ground truth")
+    evaluate.add_argument("--experiment", action="append")
+    evaluate.add_argument("--limit", type=int)
+    _add_common(evaluate)
+    evaluate.set_defaults(func=cmd_evaluate)
+
     dataset = sub.add_parser("dataset", help="build training datasets from trajectories")
     dataset_sub = dataset.add_subparsers(dest="dataset_command", required=True)
     build = dataset_sub.add_parser("build")
-    build.add_argument("--target", choices=["sft", "policy", "all"], default="all")
+    build.add_argument("--target", choices=["sft", "policy", "eval", "all"], default="all")
     build.add_argument("--out")
     build.add_argument("--version", default="0.1.0")
     build.add_argument("--split", choices=["train", "validation", "test"])
@@ -431,6 +607,12 @@ def build_parser() -> argparse.ArgumentParser:
     export.add_argument("--out", default="schemas")
     _add_common(export)
     export.set_defaults(func=cmd_schemas)
+
+    release = sub.add_parser("export", help="export an immutable dataset release")
+    release.add_argument("--version", required=True)
+    release.add_argument("--seeds-root", default="data/seeds")
+    _add_common(release)
+    release.set_defaults(func=cmd_export)
 
     quality = sub.add_parser("quality", help="run dataset quality checks")
     quality.add_argument("--dataset", default="data")

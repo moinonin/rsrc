@@ -1,0 +1,88 @@
+seed_id: projectile_range_001
+version: 1.0.0
+domain: mechanics
+description: Recover gravitational acceleration from projectile range observations.
+problem_classes:
+- equation_discovery
+- parameter_estimation
+system:
+  type: explicit
+  expression: v**2*sin(2*theta)/g
+  dependent: R
+variables:
+- name: v
+  symbol: v
+  role: independent
+  unit: m/s
+  description: Launch speed
+  domain:
+    minimum: 5.0
+    maximum: 50.0
+- name: theta
+  symbol: theta
+  role: independent
+  unit: '1'
+  description: Launch angle (radians)
+  domain:
+    minimum: 0.2
+    maximum: 1.3
+- name: g
+  symbol: g
+  role: parameter
+  unit: m/s^2
+  description: Gravitational acceleration
+  domain:
+    minimum: 9.5
+    maximum: 10.0
+- name: R
+  symbol: R
+  role: dependent
+  unit: m
+  description: Range
+parameters:
+  g:
+    unit: m/s^2
+    description: Gravitational acceleration
+    lower_bound: 9.5
+    upper_bound: 10.0
+    distribution: uniform
+constraints:
+- g > 0
+validity:
+  assumptions:
+  - Vacuum trajectory
+  - Flat ground
+  - Constant gravity
+  regime: declared variable domains
+ground_truth:
+  kind: analytical
+  verification:
+  - symbolic
+  - numerical
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - formulate
+  - calibrate
+  - rank_candidates
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - formulation
+  - calibration
+  - rank_candidates
+  - independent_validation
+  - report

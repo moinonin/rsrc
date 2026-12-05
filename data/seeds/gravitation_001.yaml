@@ -1,0 +1,109 @@
+seed_id: gravitation_001
+version: 1.0.0
+domain: mechanics
+description: Recover the gravitational coupling from separation and force observations.
+problem_classes:
+- equation_discovery
+- parameter_estimation
+system:
+  type: explicit
+  expression: G*M*m/r**2
+  dependent: F
+variables:
+- name: r
+  symbol: r
+  role: independent
+  unit: m
+  description: Separation
+  domain:
+    minimum: 1.0
+    maximum: 100.0
+- name: G
+  symbol: G
+  role: parameter
+  unit: m^3/(kg*s^2)
+  description: Gravitational constant
+  domain:
+    minimum: 6.0
+    maximum: 7.0
+- name: M
+  symbol: M
+  role: parameter
+  unit: kg
+  description: Source mass
+  domain:
+    minimum: 100.0
+    maximum: 1000.0
+- name: m
+  symbol: m
+  role: parameter
+  unit: kg
+  description: Test mass
+  domain:
+    minimum: 1.0
+    maximum: 10.0
+- name: F
+  symbol: F
+  role: dependent
+  unit: kg*m/s^2
+  description: Force
+parameters:
+  G:
+    unit: m^3/(kg*s^2)
+    description: Gravitational constant
+    lower_bound: 6.0
+    upper_bound: 7.0
+    distribution: uniform
+  M:
+    unit: kg
+    description: Source mass
+    lower_bound: 100.0
+    upper_bound: 1000.0
+    distribution: uniform
+  m:
+    unit: kg
+    description: Test mass
+    lower_bound: 1.0
+    upper_bound: 10.0
+    distribution: uniform
+constraints:
+- G > 0
+- M > 0
+- m > 0
+validity:
+  assumptions:
+  - Point masses
+  - Weak-field regime
+  regime: declared variable domains
+ground_truth:
+  kind: analytical
+  verification:
+  - symbolic
+  - numerical
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - formulate
+  - calibrate
+  - rank_candidates
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - formulation
+  - calibration
+  - rank_candidates
+  - independent_validation
+  - report

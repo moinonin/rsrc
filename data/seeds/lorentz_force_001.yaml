@@ -1,0 +1,102 @@
+seed_id: lorentz_force_001
+version: 1.0.0
+domain: electromagnetism
+description: Recover particle charge from electric and magnetic force observations.
+problem_classes:
+- equation_discovery
+- parameter_estimation
+system:
+  type: explicit
+  expression: q*(E + v*B)
+  dependent: F
+variables:
+- name: E
+  symbol: E
+  role: independent
+  unit: kg*m/(s^3*A)
+  description: Electric field
+  domain:
+    minimum: 100.0
+    maximum: 1000.0
+- name: v
+  symbol: v
+  role: independent
+  unit: m/s
+  description: Particle speed
+  domain:
+    minimum: 1.0
+    maximum: 100.0
+- name: q
+  symbol: q
+  role: parameter
+  unit: C
+  description: Charge
+  domain:
+    minimum: 1.0e-06
+    maximum: 0.001
+- name: B
+  symbol: B
+  role: parameter
+  unit: kg/(s^2*A)
+  description: Magnetic field
+  domain:
+    minimum: 0.1
+    maximum: 2.0
+- name: F
+  symbol: F
+  role: dependent
+  unit: kg*m/s^2
+  description: Lorentz force
+parameters:
+  q:
+    unit: C
+    description: Charge
+    lower_bound: 1.0e-06
+    upper_bound: 0.001
+    distribution: uniform
+  B:
+    unit: kg/(s^2*A)
+    description: Magnetic field
+    lower_bound: 0.1
+    upper_bound: 2.0
+    distribution: uniform
+constraints:
+- q > 0
+- B > 0
+validity:
+  assumptions:
+  - Perpendicular E and v*B terms
+  - Non-relativistic
+  regime: declared variable domains
+ground_truth:
+  kind: analytical
+  verification:
+  - symbolic
+  - numerical
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - formulate
+  - calibrate
+  - rank_candidates
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - formulation
+  - calibration
+  - rank_candidates
+  - independent_validation
+  - report

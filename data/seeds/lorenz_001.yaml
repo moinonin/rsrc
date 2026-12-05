@@ -1,0 +1,134 @@
+seed_id: lorenz_001
+version: 1.0.0
+domain: dynamical_systems
+description: Identify Lorenz system parameters from short chaotic trajectories.
+problem_classes:
+- differential_equation_identification
+- parameter_estimation
+system:
+  type: ode
+  state:
+  - x
+  - y
+  - z
+  rhs:
+    x: sigma*(y - x)
+    y: x*(rho - z) - y
+    z: x*y - beta*z
+  indep: t
+  t_span:
+  - 0.0
+  - 5.0
+  y0:
+    x: 1.0
+    y: 1.0
+    z: 1.0
+variables:
+- name: t
+  symbol: t
+  role: independent
+  unit: s
+  description: Time
+  domain:
+    minimum: 0.0
+    maximum: 5.0
+- name: sigma
+  symbol: sigma
+  role: parameter
+  unit: 1/s
+  description: Prandtl number
+  domain:
+    minimum: 9.0
+    maximum: 11.0
+- name: rho
+  symbol: rho
+  role: parameter
+  unit: 1/s
+  description: Rayleigh number
+  domain:
+    minimum: 26.0
+    maximum: 29.0
+- name: beta
+  symbol: beta
+  role: parameter
+  unit: 1/s
+  description: Geometric factor
+  domain:
+    minimum: 2.5
+    maximum: 2.9
+- name: x
+  symbol: x
+  role: state
+  unit: '1'
+  description: Convective amplitude
+- name: y
+  symbol: y
+  role: state
+  unit: '1'
+  description: Horizontal temperature
+- name: z
+  symbol: z
+  role: state
+  unit: '1'
+  description: Vertical temperature
+parameters:
+  sigma:
+    unit: 1/s
+    description: Prandtl number
+    lower_bound: 9.0
+    upper_bound: 11.0
+    distribution: uniform
+  rho:
+    unit: 1/s
+    description: Rayleigh number
+    lower_bound: 26.0
+    upper_bound: 29.0
+    distribution: uniform
+  beta:
+    unit: 1/s
+    description: Geometric factor
+    lower_bound: 2.5
+    upper_bound: 2.9
+    distribution: uniform
+constraints:
+- sigma > 0
+- rho > 0
+- beta > 0
+validity:
+  assumptions:
+  - Chaotic regime rho ~ 28
+  - Short trajectory horizon
+  regime: t in [0.0, 5.0]
+ground_truth:
+  kind: numerical
+  method: scipy_solve_ivp_dop853
+  verification:
+  - convergence
+  - invariant
+  rtol: 1.0e-10
+  atol: 1.0e-12
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - simulate
+  - verify
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - simulation
+  - stiffness_analysis
+  - independent_validation
+  - report

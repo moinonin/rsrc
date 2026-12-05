@@ -1,0 +1,79 @@
+seed_id: capacitor_energy_001
+version: 1.0.0
+domain: electromagnetism
+description: Recover the capacitance from voltage and stored-energy observations.
+problem_classes:
+- equation_discovery
+- parameter_estimation
+system:
+  type: explicit
+  expression: 0.5*C*V**2
+  dependent: E
+variables:
+- name: V
+  symbol: V
+  role: independent
+  unit: V
+  description: Voltage
+  domain:
+    minimum: 1.0
+    maximum: 100.0
+- name: C
+  symbol: C
+  role: parameter
+  unit: s^4*A^2/(kg*m^2)
+  description: Capacitance
+  domain:
+    minimum: 1.0e-06
+    maximum: 0.001
+- name: E
+  symbol: E
+  role: dependent
+  unit: kg*m^2/s^2
+  description: Stored energy
+parameters:
+  C:
+    unit: s^4*A^2/(kg*m^2)
+    description: Capacitance
+    lower_bound: 1.0e-06
+    upper_bound: 0.001
+    distribution: uniform
+constraints:
+- C > 0
+validity:
+  assumptions:
+  - Ideal capacitor
+  - Steady voltage
+  regime: declared variable domains
+ground_truth:
+  kind: analytical
+  verification:
+  - symbolic
+  - numerical
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - formulate
+  - calibrate
+  - rank_candidates
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - formulation
+  - calibration
+  - rank_candidates
+  - independent_validation
+  - report

@@ -1,0 +1,139 @@
+seed_id: fitzhugh_nagumo_001
+version: 1.0.0
+domain: dynamical_systems
+description: Identify excitability parameters of a FitzHugh-Nagumo neuron model.
+problem_classes:
+- differential_equation_identification
+- parameter_estimation
+system:
+  type: ode
+  state:
+  - v
+  - w
+  rhs:
+    v: v - v**3/3 - w + I
+    w: (v + a - b*w)/tau
+  indep: t
+  t_span:
+  - 0.0
+  - 50.0
+  y0:
+    v: 1.0
+    w: 0.0
+variables:
+- name: t
+  symbol: t
+  role: independent
+  unit: s
+  description: Time
+  domain:
+    minimum: 0.0
+    maximum: 50.0
+- name: a
+  symbol: a
+  role: parameter
+  unit: '1'
+  description: Recovery offset
+  domain:
+    minimum: 0.2
+    maximum: 0.5
+- name: b
+  symbol: b
+  role: parameter
+  unit: '1'
+  description: Recovery gain
+  domain:
+    minimum: 0.5
+    maximum: 0.9
+- name: tau
+  symbol: tau
+  role: parameter
+  unit: s
+  description: Recovery time scale
+  domain:
+    minimum: 5.0
+    maximum: 15.0
+- name: I
+  symbol: I
+  role: parameter
+  unit: '1'
+  description: Injected current
+  domain:
+    minimum: 0.2
+    maximum: 0.6
+- name: v
+  symbol: v
+  role: state
+  unit: '1'
+  description: Membrane potential
+- name: w
+  symbol: w
+  role: state
+  unit: '1'
+  description: Recovery variable
+parameters:
+  a:
+    unit: '1'
+    description: Recovery offset
+    lower_bound: 0.2
+    upper_bound: 0.5
+    distribution: uniform
+  b:
+    unit: '1'
+    description: Recovery gain
+    lower_bound: 0.5
+    upper_bound: 0.9
+    distribution: uniform
+  tau:
+    unit: s
+    description: Recovery time scale
+    lower_bound: 5.0
+    upper_bound: 15.0
+    distribution: uniform
+  I:
+    unit: '1'
+    description: Injected current
+    lower_bound: 0.2
+    upper_bound: 0.6
+    distribution: uniform
+constraints:
+- tau > 0
+- b > 0
+validity:
+  assumptions:
+  - Reduced two-variable excitability
+  - Constant stimulus
+  regime: t in [0.0, 50.0]
+ground_truth:
+  kind: numerical
+  method: scipy_solve_ivp_dop853
+  verification:
+  - convergence
+  - invariant
+  rtol: 1.0e-10
+  atol: 1.0e-12
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - simulate
+  - verify
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - simulation
+  - stiffness_analysis
+  - independent_validation
+  - report

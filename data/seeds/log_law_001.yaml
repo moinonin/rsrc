@@ -1,0 +1,110 @@
+seed_id: log_law_001
+version: 1.0.0
+domain: fluid_mechanics
+description: Recover the friction velocity from log-law velocity-profile observations.
+problem_classes:
+- equation_discovery
+- parameter_estimation
+system:
+  type: explicit
+  expression: u_star/kappa*ln(y/y0)
+  dependent: u
+variables:
+- name: y
+  symbol: y
+  role: independent
+  unit: m
+  description: Wall distance
+  domain:
+    minimum: 0.01
+    maximum: 1.0
+- name: u_star
+  symbol: u_star
+  role: parameter
+  unit: m/s
+  description: Friction velocity
+  domain:
+    minimum: 0.05
+    maximum: 0.5
+- name: kappa
+  symbol: kappa
+  role: parameter
+  unit: '1'
+  description: Von Karman constant
+  domain:
+    minimum: 0.38
+    maximum: 0.44
+- name: y0
+  symbol: y0
+  role: parameter
+  unit: m
+  description: Roughness length
+  domain:
+    minimum: 1.0e-05
+    maximum: 0.0001
+- name: u
+  symbol: u
+  role: dependent
+  unit: m/s
+  description: Mean velocity
+parameters:
+  u_star:
+    unit: m/s
+    description: Friction velocity
+    lower_bound: 0.05
+    upper_bound: 0.5
+    distribution: uniform
+  kappa:
+    unit: '1'
+    description: Von Karman constant
+    lower_bound: 0.38
+    upper_bound: 0.44
+    distribution: uniform
+  y0:
+    unit: m
+    description: Roughness length
+    lower_bound: 1.0e-05
+    upper_bound: 0.0001
+    distribution: uniform
+constraints:
+- u_star > 0
+- kappa > 0
+- y0 > 0
+validity:
+  assumptions:
+  - Log-law region
+  - Fully rough wall
+  - y >> y0
+  regime: declared variable domains
+ground_truth:
+  kind: analytical
+  verification:
+  - symbolic
+  - numerical
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - formulate
+  - calibrate
+  - rank_candidates
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - formulation
+  - calibration
+  - rank_candidates
+  - independent_validation
+  - report

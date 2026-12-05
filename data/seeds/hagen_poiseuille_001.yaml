@@ -1,0 +1,110 @@
+seed_id: hagen_poiseuille_001
+version: 1.0.0
+domain: fluid_mechanics
+description: Recover fluid viscosity from pipe-flow rate and pressure-drop observations.
+problem_classes:
+- equation_discovery
+- parameter_estimation
+system:
+  type: explicit
+  expression: pi*r**4*dp/(8*mu*L)
+  dependent: Q
+variables:
+- name: dp
+  symbol: dp
+  role: independent
+  unit: Pa
+  description: Pressure drop
+  domain:
+    minimum: 100.0
+    maximum: 10000.0
+- name: r
+  symbol: r
+  role: parameter
+  unit: m
+  description: Pipe radius
+  domain:
+    minimum: 0.001
+    maximum: 0.02
+- name: mu
+  symbol: mu
+  role: parameter
+  unit: Pa*s
+  description: Dynamic viscosity
+  domain:
+    minimum: 0.0005
+    maximum: 0.01
+- name: L
+  symbol: L
+  role: parameter
+  unit: m
+  description: Pipe length
+  domain:
+    minimum: 0.5
+    maximum: 5.0
+- name: Q
+  symbol: Q
+  role: dependent
+  unit: m^3/s
+  description: Volumetric flow rate
+parameters:
+  r:
+    unit: m
+    description: Pipe radius
+    lower_bound: 0.001
+    upper_bound: 0.02
+    distribution: uniform
+  mu:
+    unit: Pa*s
+    description: Dynamic viscosity
+    lower_bound: 0.0005
+    upper_bound: 0.01
+    distribution: uniform
+  L:
+    unit: m
+    description: Pipe length
+    lower_bound: 0.5
+    upper_bound: 5.0
+    distribution: uniform
+constraints:
+- r > 0
+- mu > 0
+- L > 0
+validity:
+  assumptions:
+  - Laminar flow
+  - Fully developed profile
+  - Newtonian fluid
+  regime: declared variable domains
+ground_truth:
+  kind: analytical
+  verification:
+  - symbolic
+  - numerical
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - formulate
+  - calibrate
+  - rank_candidates
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - formulation
+  - calibration
+  - rank_candidates
+  - independent_validation
+  - report

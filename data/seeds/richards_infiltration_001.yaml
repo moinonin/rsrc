@@ -1,0 +1,123 @@
+seed_id: richards_infiltration_001
+version: 1.0.0
+domain: numerical_pde
+description: Identify the conductivity scale of an exponential-infiltration balance from field data.
+problem_classes:
+- pde_identification
+- numerical_verification
+system:
+  type: pde
+  fields:
+  - theta
+  flux: '0'
+  diffusivity: ks*exp(alpha*theta)
+  source: '0'
+  indep: x
+  time: t
+  domain:
+  - 0.0
+  - 1.0
+  t_span:
+  - 0.0
+  - 0.05
+  initial:
+    theta: 0.5*(1 + cos(pi*x))
+  bc: dirichlet
+variables:
+- name: x
+  symbol: x
+  role: independent
+  unit: m
+  description: Depth
+  domain:
+    minimum: 0.0
+    maximum: 1.0
+- name: t
+  symbol: t
+  role: independent
+  unit: s
+  description: Time
+  domain:
+    minimum: 0.0
+    maximum: 0.05
+- name: ks
+  symbol: ks
+  role: parameter
+  unit: m^2/s
+  description: Conductivity scale
+  domain:
+    minimum: 0.005
+    maximum: 0.05
+- name: alpha
+  symbol: alpha
+  role: parameter
+  unit: '1'
+  description: Retention slope
+  domain:
+    minimum: 1.0
+    maximum: 3.0
+- name: theta
+  symbol: theta
+  role: state
+  unit: '1'
+  description: Saturation
+parameters:
+  ks:
+    unit: m^2/s
+    description: Conductivity scale
+    lower_bound: 0.005
+    upper_bound: 0.05
+    distribution: uniform
+  alpha:
+    unit: '1'
+    description: Retention slope
+    lower_bound: 1.0
+    upper_bound: 3.0
+    distribution: uniform
+constraints:
+- ks > 0
+- alpha > 0
+validity:
+  assumptions:
+  - Richards infiltration skeleton
+  - Exponential retention
+  - Fixed boundary saturation
+  regime: x in [0.0, 1.0], t in [0.0, 0.05]
+ground_truth:
+  kind: numerical
+  method: fd_rk2_central_reference
+  verification:
+  - convergence
+  - invariant
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 1200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - simulate
+  - verify
+  - check_scales
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - simulation
+  - simulation:grid_32
+  - simulation:grid_64
+  - simulation:grid_128
+  - verification_gci
+  - verification_mms
+  - verification_conservation
+  - scale_audit
+  - independent_validation
+  - report

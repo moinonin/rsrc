@@ -1,0 +1,95 @@
+seed_id: kepler_third_law_001
+version: 1.0.0
+domain: mechanics
+description: Recover the central mass from orbital radius and period observations.
+problem_classes:
+- equation_discovery
+- parameter_estimation
+system:
+  type: explicit
+  expression: 2*pi*sqrt(a**3/(G*M))
+  dependent: T
+variables:
+- name: a
+  symbol: a
+  role: independent
+  unit: m
+  description: Semi-major axis
+  domain:
+    minimum: 10000000.0
+    maximum: 500000000.0
+- name: G
+  symbol: G
+  role: parameter
+  unit: m^3/(kg*s^2)
+  description: Gravitational constant
+  domain:
+    minimum: 6.0e-11
+    maximum: 7.0e-11
+- name: M
+  symbol: M
+  role: parameter
+  unit: kg
+  description: Central mass
+  domain:
+    minimum: 1.0e+23
+    maximum: 2.0e+24
+- name: T
+  symbol: T
+  role: dependent
+  unit: s
+  description: Orbital period
+parameters:
+  G:
+    unit: m^3/(kg*s^2)
+    description: Gravitational constant
+    lower_bound: 6.0e-11
+    upper_bound: 7.0e-11
+    distribution: uniform
+  M:
+    unit: kg
+    description: Central mass
+    lower_bound: 1.0e+23
+    upper_bound: 2.0e+24
+    distribution: uniform
+constraints:
+- G > 0
+- M > 0
+validity:
+  assumptions:
+  - Two-body orbit
+  - M >> m
+  - Circular orbit
+  regime: declared variable domains
+ground_truth:
+  kind: analytical
+  verification:
+  - symbolic
+  - numerical
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - formulate
+  - calibrate
+  - rank_candidates
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - formulation
+  - calibration
+  - rank_candidates
+  - independent_validation
+  - report

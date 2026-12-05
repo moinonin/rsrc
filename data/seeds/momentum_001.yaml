@@ -1,0 +1,78 @@
+seed_id: momentum_001
+version: 1.0.0
+domain: mechanics
+description: Recover the mass of a body from velocity and momentum observations.
+problem_classes:
+- equation_discovery
+- parameter_estimation
+system:
+  type: explicit
+  expression: m*v
+  dependent: p
+variables:
+- name: v
+  symbol: v
+  role: independent
+  unit: m/s
+  description: Velocity
+  domain:
+    minimum: -50.0
+    maximum: 50.0
+- name: m
+  symbol: m
+  role: parameter
+  unit: kg
+  description: Mass
+  domain:
+    minimum: 0.1
+    maximum: 20.0
+- name: p
+  symbol: p
+  role: dependent
+  unit: kg*m/s
+  description: Momentum
+parameters:
+  m:
+    unit: kg
+    description: Mass
+    lower_bound: 0.1
+    upper_bound: 20.0
+    distribution: uniform
+constraints:
+- m > 0
+validity:
+  assumptions:
+  - Galilean kinematics
+  regime: declared variable domains
+ground_truth:
+  kind: analytical
+  verification:
+  - symbolic
+  - numerical
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - formulate
+  - calibrate
+  - rank_candidates
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - formulation
+  - calibration
+  - rank_candidates
+  - independent_validation
+  - report

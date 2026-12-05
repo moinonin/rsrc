@@ -7,7 +7,8 @@ Python and never calls ``eval`` on model or seed input.
 from __future__ import annotations
 
 import hashlib
-from typing import Any, Iterable, Mapping
+from collections.abc import Iterable, Mapping
+from typing import Any
 
 import sympy as sp
 from rosolver.dimensions import Dimension

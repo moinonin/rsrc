@@ -1,0 +1,109 @@
+seed_id: adiabatic_process_001
+version: 1.0.0
+domain: thermodynamics
+description: Recover the heat-capacity ratio from adiabatic compression observations.
+problem_classes:
+- equation_discovery
+- parameter_estimation
+system:
+  type: explicit
+  expression: P1*(V1/V2)**gamma
+  dependent: P2
+variables:
+- name: V2
+  symbol: V2
+  role: independent
+  unit: m^3
+  description: Final volume
+  domain:
+    minimum: 0.2
+    maximum: 1.0
+- name: P1
+  symbol: P1
+  role: parameter
+  unit: Pa
+  description: Initial pressure
+  domain:
+    minimum: 90000.0
+    maximum: 110000.0
+- name: V1
+  symbol: V1
+  role: parameter
+  unit: m^3
+  description: Initial volume
+  domain:
+    minimum: 1.0
+    maximum: 2.0
+- name: gamma
+  symbol: gamma
+  role: parameter
+  unit: '1'
+  description: Heat-capacity ratio
+  domain:
+    minimum: 1.1
+    maximum: 1.7
+- name: P2
+  symbol: P2
+  role: dependent
+  unit: Pa
+  description: Final pressure
+parameters:
+  P1:
+    unit: Pa
+    description: Initial pressure
+    lower_bound: 90000.0
+    upper_bound: 110000.0
+    distribution: uniform
+  V1:
+    unit: m^3
+    description: Initial volume
+    lower_bound: 1.0
+    upper_bound: 2.0
+    distribution: uniform
+  gamma:
+    unit: '1'
+    description: Heat-capacity ratio
+    lower_bound: 1.1
+    upper_bound: 1.7
+    distribution: uniform
+constraints:
+- gamma > 0
+- P1 > 0
+- V1 > 0
+validity:
+  assumptions:
+  - Reversible adiabatic process
+  - Ideal gas
+  regime: declared variable domains
+ground_truth:
+  kind: analytical
+  verification:
+  - symbolic
+  - numerical
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - formulate
+  - calibrate
+  - rank_candidates
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - formulation
+  - calibration
+  - rank_candidates
+  - independent_validation
+  - report
