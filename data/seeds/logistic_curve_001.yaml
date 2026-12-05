@@ -1,0 +1,108 @@
+seed_id: logistic_curve_001
+version: 1.0.0
+domain: calculus
+description: Recover carrying capacity, rate, and midpoint of a logistic curve.
+problem_classes:
+- equation_discovery
+- parameter_estimation
+system:
+  type: explicit
+  expression: K/(1 + exp(-r*(t - t0)))
+  dependent: y
+variables:
+- name: t
+  symbol: t
+  role: independent
+  unit: s
+  description: Time
+  domain:
+    minimum: 0.0
+    maximum: 20.0
+- name: K
+  symbol: K
+  role: parameter
+  unit: '1'
+  description: Carrying capacity
+  domain:
+    minimum: 10.0
+    maximum: 100.0
+- name: r
+  symbol: r
+  role: parameter
+  unit: 1/s
+  description: Growth rate
+  domain:
+    minimum: 0.1
+    maximum: 2.0
+- name: t0
+  symbol: t0
+  role: parameter
+  unit: s
+  description: Midpoint time
+  domain:
+    minimum: 5.0
+    maximum: 15.0
+- name: y
+  symbol: y
+  role: dependent
+  unit: '1'
+  description: Response
+parameters:
+  K:
+    unit: '1'
+    description: Carrying capacity
+    lower_bound: 10.0
+    upper_bound: 100.0
+    distribution: uniform
+  r:
+    unit: 1/s
+    description: Growth rate
+    lower_bound: 0.1
+    upper_bound: 2.0
+    distribution: uniform
+  t0:
+    unit: s
+    description: Midpoint time
+    lower_bound: 5.0
+    upper_bound: 15.0
+    distribution: uniform
+constraints:
+- K > 0
+- r > 0
+validity:
+  assumptions:
+  - Saturating growth
+  - Single inflection point
+  regime: declared variable domains
+ground_truth:
+  kind: analytical
+  verification:
+  - symbolic
+  - numerical
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - formulate
+  - calibrate
+  - rank_candidates
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - formulation
+  - calibration
+  - rank_candidates
+  - independent_validation
+  - report

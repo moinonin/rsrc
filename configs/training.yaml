@@ -1,0 +1,29 @@
+version: "1.0.0"
+scientific_llm:
+  base_model: "TBD at Sprint 6"
+  method: lora
+  stages:
+    - scientific_understanding
+    - mathematical_reasoning
+    - rosolver_tool_use
+    - scientific_reporting
+  max_seq_length: 4096
+  learning_rate: 2.0e-4
+  epochs: 3
+policy:
+  architecture: "structured state encoder + action classifier (TBD)"
+  training: supervised_behavior_cloning
+  reward_version: reward-1.0.0
+  target_transitions: 2000
+evaluation:
+  metrics:
+    - variable_identification_accuracy
+    - formulation_accuracy
+    - dimensional_reasoning_accuracy
+    - tool_call_validity
+    - result_interpretation_accuracy
+    - failure_diagnosis_accuracy
+    - action_selection_accuracy
+    - discovery_success_rate
+    - actions_per_discovery
+    - false_acceptance_rate

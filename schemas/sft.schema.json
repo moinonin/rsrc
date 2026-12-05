@@ -1,0 +1,48 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "labels": {
+      "additionalProperties": true,
+      "title": "Labels",
+      "type": "object"
+    },
+    "messages": {
+      "items": {
+        "additionalProperties": {
+          "type": "string"
+        },
+        "type": "object"
+      },
+      "title": "Messages",
+      "type": "array"
+    },
+    "provenance": {
+      "additionalProperties": true,
+      "title": "Provenance",
+      "type": "object"
+    },
+    "sample_id": {
+      "title": "Sample Id",
+      "type": "string"
+    },
+    "task_type": {
+      "enum": [
+        "problem_interpretation",
+        "mathematical_formulation",
+        "tool_selection",
+        "result_interpretation",
+        "failure_diagnosis",
+        "scientific_reporting"
+      ],
+      "title": "Task Type",
+      "type": "string"
+    }
+  },
+  "required": [
+    "sample_id",
+    "task_type",
+    "messages"
+  ],
+  "title": "SFTRecord",
+  "type": "object"
+}

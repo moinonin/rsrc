@@ -1,0 +1,29 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local secrets
+.env
+.env.*
+
+# Generated datasets are reproducible from seeds and configs.
+data/raw/
+data/public/
+data/evaluation/
+data/restricted/
+data/trajectories/
+data/curated/
+data/releases/
+
+# Keep seeds and documentation
+!data/seeds/
+!data/README.md

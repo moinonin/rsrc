@@ -1,0 +1,106 @@
+seed_id: trigonometric_001
+version: 1.0.0
+domain: waves
+description: Recover amplitude, angular frequency, and phase of a sinusoid.
+problem_classes:
+- equation_discovery
+- parameter_estimation
+system:
+  type: explicit
+  expression: A*sin(omega*t + phi)
+  dependent: y
+variables:
+- name: t
+  symbol: t
+  role: independent
+  unit: s
+  description: Time
+  domain:
+    minimum: 0.0
+    maximum: 10.0
+- name: A
+  symbol: A
+  role: parameter
+  unit: '1'
+  description: Amplitude
+  domain:
+    minimum: 1.0
+    maximum: 10.0
+- name: omega
+  symbol: omega
+  role: parameter
+  unit: 1/s
+  description: Angular frequency
+  domain:
+    minimum: 0.5
+    maximum: 3.0
+- name: phi
+  symbol: phi
+  role: parameter
+  unit: '1'
+  description: Phase (radians)
+  domain:
+    minimum: -3.0
+    maximum: 3.0
+- name: y
+  symbol: y
+  role: dependent
+  unit: '1'
+  description: Displacement
+parameters:
+  A:
+    unit: '1'
+    description: Amplitude
+    lower_bound: 1.0
+    upper_bound: 10.0
+    distribution: uniform
+  omega:
+    unit: 1/s
+    description: Angular frequency
+    lower_bound: 0.5
+    upper_bound: 3.0
+    distribution: uniform
+  phi:
+    unit: '1'
+    description: Phase
+    lower_bound: -3.0
+    upper_bound: 3.0
+    distribution: uniform
+constraints: []
+validity:
+  assumptions:
+  - Single harmonic component
+  - Uniform sampling
+  regime: declared variable domains
+ground_truth:
+  kind: analytical
+  verification:
+  - symbolic
+  - numerical
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - formulate
+  - calibrate
+  - rank_candidates
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - formulation
+  - calibration
+  - rank_candidates
+  - independent_validation
+  - report

@@ -1,0 +1,93 @@
+seed_id: exponential_decay_001
+version: 1.0.0
+domain: calculus
+description: "Recover an exponential decay law from noisy time-series observations."
+problem_classes:
+  - equation_discovery
+  - parameter_estimation
+  - functional_relationship_identification
+system:
+  type: explicit
+  expression: "y0*exp(-k*t)"
+  dependent: y
+variables:
+  - name: t
+    symbol: t
+    role: independent
+    unit: "s"
+    description: "Elapsed time"
+    domain:
+      minimum: 0.0
+      maximum: 10.0
+    sampler: uniform
+  - name: y0
+    symbol: y0
+    role: parameter
+    unit: "1"
+    description: "Initial value"
+    domain:
+      minimum: 0.5
+      maximum: 10.0
+  - name: k
+    symbol: k
+    role: parameter
+    unit: "1/s"
+    description: "Decay rate"
+    domain:
+      minimum: 0.05
+      maximum: 2.0
+  - name: y
+    symbol: y
+    role: dependent
+    unit: "1"
+    description: "Observed response"
+parameters:
+  y0:
+    unit: "1"
+    lower_bound: 0.5
+    upper_bound: 10.0
+    distribution: loguniform
+  k:
+    unit: "1/s"
+    lower_bound: 0.05
+    upper_bound: 2.0
+    distribution: loguniform
+constraints:
+  - "y0 > 0"
+  - "k > 0"
+validity:
+  assumptions:
+    - "The decay rate is constant"
+    - "Time is measured from the initial state"
+  regime: "t in [0, 10] s"
+ground_truth:
+  kind: analytical
+  verification:
+    - symbolic
+    - numerical
+  invariants:
+    - "log(y) is linear in t"
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.02
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+    - check_dimensions
+    - calibrate
+    - rank_candidates
+    - validate_results
+    - report
+  action_plan:
+    - dimensional_analysis
+    - calibrate
+    - rank_candidates
+    - independent_validation
+    - report

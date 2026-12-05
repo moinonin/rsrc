@@ -1,0 +1,53 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "action": {
+      "additionalProperties": true,
+      "title": "Action",
+      "type": "object"
+    },
+    "next_state": {
+      "additionalProperties": true,
+      "title": "Next State",
+      "type": "object"
+    },
+    "outcome": {
+      "additionalProperties": true,
+      "title": "Outcome",
+      "type": "object"
+    },
+    "reward": {
+      "title": "Reward",
+      "type": "number"
+    },
+    "reward_version": {
+      "default": "reward-1.0.0",
+      "title": "Reward Version",
+      "type": "string"
+    },
+    "state": {
+      "additionalProperties": true,
+      "title": "State",
+      "type": "object"
+    },
+    "terminal": {
+      "default": false,
+      "title": "Terminal",
+      "type": "boolean"
+    },
+    "transition_id": {
+      "title": "Transition Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "transition_id",
+    "state",
+    "action",
+    "next_state",
+    "outcome",
+    "reward"
+  ],
+  "title": "PolicyTransition",
+  "type": "object"
+}

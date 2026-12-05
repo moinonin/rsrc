@@ -1,0 +1,92 @@
+seed_id: photoelectric_001
+version: 1.0.0
+domain: quantum
+description: Recover Planck's constant and the work function from frequency and stopping-potential observations.
+problem_classes:
+- equation_discovery
+- parameter_estimation
+system:
+  type: explicit
+  expression: h*f - phi
+  dependent: K
+variables:
+- name: f
+  symbol: f
+  role: independent
+  unit: 1/s
+  description: Photon frequency
+  domain:
+    minimum: 1000.0
+    maximum: 10000.0
+- name: h
+  symbol: h
+  role: parameter
+  unit: kg*m^2/s
+  description: Planck constant proxy
+  domain:
+    minimum: 0.0001
+    maximum: 0.001
+- name: phi
+  symbol: phi
+  role: parameter
+  unit: kg*m^2/s^2
+  description: Work function
+  domain:
+    minimum: 0.1
+    maximum: 1.0
+- name: K
+  symbol: K
+  role: dependent
+  unit: kg*m^2/s^2
+  description: Maximum kinetic energy
+parameters:
+  h:
+    unit: kg*m^2/s
+    description: Planck constant proxy
+    lower_bound: 0.0001
+    upper_bound: 0.001
+    distribution: uniform
+  phi:
+    unit: kg*m^2/s^2
+    description: Work function
+    lower_bound: 0.1
+    upper_bound: 1.0
+    distribution: uniform
+constraints: []
+validity:
+  assumptions:
+  - Single-photon absorption
+  - Negligible thermal effects
+  regime: declared variable domains
+ground_truth:
+  kind: analytical
+  verification:
+  - symbolic
+  - numerical
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - formulate
+  - calibrate
+  - rank_candidates
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - formulation
+  - calibration
+  - rank_candidates
+  - independent_validation
+  - report

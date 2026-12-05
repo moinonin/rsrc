@@ -1,0 +1,94 @@
+seed_id: rc_charge_001
+version: 1.0.0
+domain: electromagnetism
+description: Recover final charge and time constant of a charging capacitor.
+problem_classes:
+- equation_discovery
+- parameter_estimation
+system:
+  type: explicit
+  expression: Q*(1 - exp(-t/tau))
+  dependent: q
+variables:
+- name: t
+  symbol: t
+  role: independent
+  unit: s
+  description: Time
+  domain:
+    minimum: 0.0
+    maximum: 10.0
+- name: Q
+  symbol: Q
+  role: parameter
+  unit: C
+  description: Final charge
+  domain:
+    minimum: 0.001
+    maximum: 0.01
+- name: tau
+  symbol: tau
+  role: parameter
+  unit: s
+  description: Time constant
+  domain:
+    minimum: 0.5
+    maximum: 5.0
+- name: q
+  symbol: q
+  role: dependent
+  unit: C
+  description: Charge
+parameters:
+  Q:
+    unit: C
+    description: Final charge
+    lower_bound: 0.001
+    upper_bound: 0.01
+    distribution: uniform
+  tau:
+    unit: s
+    description: Time constant
+    lower_bound: 0.5
+    upper_bound: 5.0
+    distribution: uniform
+constraints:
+- Q > 0
+- tau > 0
+validity:
+  assumptions:
+  - Ideal RC circuit
+  - Zero initial charge
+  regime: declared variable domains
+ground_truth:
+  kind: analytical
+  verification:
+  - symbolic
+  - numerical
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - formulate
+  - calibrate
+  - rank_candidates
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - formulation
+  - calibration
+  - rank_candidates
+  - independent_validation
+  - report

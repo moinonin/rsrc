@@ -1,0 +1,108 @@
+seed_id: arrhenius_001
+version: 1.0.0
+domain: chemistry
+description: Recover pre-exponential factor and activation energy from temperature and rate observations.
+problem_classes:
+- equation_discovery
+- parameter_estimation
+system:
+  type: explicit
+  expression: A*exp(-Ea/(R*T))
+  dependent: k
+variables:
+- name: T
+  symbol: T
+  role: independent
+  unit: K
+  description: Temperature
+  domain:
+    minimum: 300.0
+    maximum: 600.0
+- name: A
+  symbol: A
+  role: parameter
+  unit: 1/s
+  description: Pre-exponential factor
+  domain:
+    minimum: 100.0
+    maximum: 10000.0
+- name: Ea
+  symbol: Ea
+  role: parameter
+  unit: J/mol
+  description: Activation energy
+  domain:
+    minimum: 1000.0
+    maximum: 10000.0
+- name: R
+  symbol: R
+  role: parameter
+  unit: J/(mol*K)
+  description: Gas constant proxy
+  domain:
+    minimum: 8.0
+    maximum: 8.5
+- name: k
+  symbol: k
+  role: dependent
+  unit: 1/s
+  description: Rate constant
+parameters:
+  A:
+    unit: 1/s
+    description: Pre-exponential factor
+    lower_bound: 100.0
+    upper_bound: 10000.0
+    distribution: uniform
+  Ea:
+    unit: J/mol
+    description: Activation energy
+    lower_bound: 1000.0
+    upper_bound: 10000.0
+    distribution: uniform
+  R:
+    unit: J/(mol*K)
+    description: Gas constant proxy
+    lower_bound: 8.0
+    upper_bound: 8.5
+    distribution: uniform
+constraints:
+- A > 0
+- Ea > 0
+validity:
+  assumptions:
+  - Single reaction pathway
+  - Arrhenius regime
+  regime: declared variable domains
+ground_truth:
+  kind: analytical
+  verification:
+  - symbolic
+  - numerical
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - formulate
+  - calibrate
+  - rank_candidates
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - formulation
+  - calibration
+  - rank_candidates
+  - independent_validation
+  - report

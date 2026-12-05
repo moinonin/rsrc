@@ -1,0 +1,141 @@
+seed_id: lotka_volterra_ode_001
+version: 1.0.0
+domain: dynamical_systems
+description: Identify interaction rates in a predator-prey system from population trajectories.
+problem_classes:
+- differential_equation_identification
+- parameter_estimation
+system:
+  type: ode
+  state:
+  - x
+  - y
+  rhs:
+    x: alpha*x - beta*x*y
+    y: delta*x*y - gamma*y
+  indep: t
+  t_span:
+  - 0.0
+  - 20.0
+  y0:
+    x: 2.0
+    y: 1.0
+variables:
+- name: t
+  symbol: t
+  role: independent
+  unit: s
+  description: Time
+  domain:
+    minimum: 0.0
+    maximum: 20.0
+- name: alpha
+  symbol: alpha
+  role: parameter
+  unit: 1/s
+  description: Prey growth rate
+  domain:
+    minimum: 0.1
+    maximum: 1.0
+- name: beta
+  symbol: beta
+  role: parameter
+  unit: 1/s
+  description: Predation rate
+  domain:
+    minimum: 0.05
+    maximum: 0.5
+- name: delta
+  symbol: delta
+  role: parameter
+  unit: 1/s
+  description: Predator conversion rate
+  domain:
+    minimum: 0.05
+    maximum: 0.5
+- name: gamma
+  symbol: gamma
+  role: parameter
+  unit: 1/s
+  description: Predator death rate
+  domain:
+    minimum: 0.1
+    maximum: 1.0
+- name: x
+  symbol: x
+  role: state
+  unit: '1'
+  description: Prey population
+- name: y
+  symbol: y
+  role: state
+  unit: '1'
+  description: Predator population
+parameters:
+  alpha:
+    unit: 1/s
+    description: Prey growth rate
+    lower_bound: 0.1
+    upper_bound: 1.0
+    distribution: uniform
+  beta:
+    unit: 1/s
+    description: Predation rate
+    lower_bound: 0.05
+    upper_bound: 0.5
+    distribution: uniform
+  delta:
+    unit: 1/s
+    description: Predator conversion rate
+    lower_bound: 0.05
+    upper_bound: 0.5
+    distribution: uniform
+  gamma:
+    unit: 1/s
+    description: Predator death rate
+    lower_bound: 0.1
+    upper_bound: 1.0
+    distribution: uniform
+constraints:
+- alpha > 0
+- beta > 0
+- delta > 0
+- gamma > 0
+validity:
+  assumptions:
+  - Two-species interaction
+  - Continuous populations
+  regime: t in [0.0, 20.0]
+ground_truth:
+  kind: numerical
+  method: scipy_solve_ivp_dop853
+  verification:
+  - convergence
+  - invariant
+  rtol: 1.0e-10
+  atol: 1.0e-12
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 256
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - simulate
+  - verify
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - simulation
+  - stiffness_analysis
+  - independent_validation
+  - report

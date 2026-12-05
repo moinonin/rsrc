@@ -1,0 +1,94 @@
+seed_id: snell_law_001
+version: 1.0.0
+domain: waves
+description: Recover refractive indices from incidence and refraction angle observations.
+problem_classes:
+- equation_discovery
+- parameter_estimation
+system:
+  type: explicit
+  expression: asin((n1/n2)*sin(theta1))
+  dependent: theta2
+variables:
+- name: theta1
+  symbol: theta1
+  role: independent
+  unit: '1'
+  description: Incidence angle (radians)
+  domain:
+    minimum: 0.0
+    maximum: 1.0
+- name: n1
+  symbol: n1
+  role: parameter
+  unit: '1'
+  description: Incident refractive index
+  domain:
+    minimum: 1.0
+    maximum: 1.5
+- name: n2
+  symbol: n2
+  role: parameter
+  unit: '1'
+  description: Refracted refractive index
+  domain:
+    minimum: 1.6
+    maximum: 2.0
+- name: theta2
+  symbol: theta2
+  role: dependent
+  unit: '1'
+  description: Refraction angle (radians)
+parameters:
+  n1:
+    unit: '1'
+    description: Incident refractive index
+    lower_bound: 1.0
+    upper_bound: 1.5
+    distribution: uniform
+  n2:
+    unit: '1'
+    description: Refracted refractive index
+    lower_bound: 1.6
+    upper_bound: 2.0
+    distribution: uniform
+constraints:
+- n1 < n2
+validity:
+  assumptions:
+  - Planar interface
+  - Isotropic media
+  - n1 < n2
+  regime: declared variable domains
+ground_truth:
+  kind: analytical
+  verification:
+  - symbolic
+  - numerical
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - formulate
+  - calibrate
+  - rank_candidates
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - formulation
+  - calibration
+  - rank_candidates
+  - independent_validation
+  - report

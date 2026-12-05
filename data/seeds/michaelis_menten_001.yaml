@@ -1,0 +1,94 @@
+seed_id: michaelis_menten_001
+version: 1.0.0
+domain: chemistry
+description: Recover maximum rate and half-saturation constant from substrate and rate observations.
+problem_classes:
+- equation_discovery
+- parameter_estimation
+system:
+  type: explicit
+  expression: Vmax*S/(Km + S)
+  dependent: v
+variables:
+- name: S
+  symbol: S
+  role: independent
+  unit: '1'
+  description: Substrate concentration
+  domain:
+    minimum: 0.1
+    maximum: 10.0
+- name: Vmax
+  symbol: Vmax
+  role: parameter
+  unit: '1'
+  description: Maximum rate
+  domain:
+    minimum: 1.0
+    maximum: 10.0
+- name: Km
+  symbol: Km
+  role: parameter
+  unit: '1'
+  description: Half-saturation constant
+  domain:
+    minimum: 0.5
+    maximum: 5.0
+- name: v
+  symbol: v
+  role: dependent
+  unit: '1'
+  description: Reaction rate
+parameters:
+  Vmax:
+    unit: '1'
+    description: Maximum rate
+    lower_bound: 1.0
+    upper_bound: 10.0
+    distribution: uniform
+  Km:
+    unit: '1'
+    description: Half-saturation constant
+    lower_bound: 0.5
+    upper_bound: 5.0
+    distribution: uniform
+constraints:
+- Vmax > 0
+- Km > 0
+validity:
+  assumptions:
+  - Enzyme saturation
+  - Well-mixed reactor
+  regime: declared variable domains
+ground_truth:
+  kind: analytical
+  verification:
+  - symbolic
+  - numerical
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - formulate
+  - calibrate
+  - rank_candidates
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - formulation
+  - calibration
+  - rank_candidates
+  - independent_validation
+  - report

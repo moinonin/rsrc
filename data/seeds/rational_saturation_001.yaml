@@ -1,0 +1,93 @@
+seed_id: rational_saturation_001
+version: 1.0.0
+domain: algebra
+description: "Recover a saturating rational relationship from noisy observations."
+problem_classes:
+  - equation_discovery
+  - parameter_estimation
+  - model_selection
+system:
+  type: explicit
+  expression: "a*x/(b + x)"
+  dependent: y
+variables:
+  - name: x
+    symbol: x
+    role: independent
+    unit: "1"
+    description: "Input concentration or driving variable"
+    domain:
+      minimum: 0.1
+      maximum: 20.0
+    sampler: loguniform
+  - name: a
+    symbol: a
+    role: parameter
+    unit: "1"
+    description: "Saturation level"
+    domain:
+      minimum: 1.0
+      maximum: 10.0
+  - name: b
+    symbol: b
+    role: parameter
+    unit: "1"
+    description: "Half-saturation constant"
+    domain:
+      minimum: 0.1
+      maximum: 5.0
+  - name: y
+    symbol: y
+    role: dependent
+    unit: "1"
+    description: "Observed response"
+parameters:
+  a:
+    unit: "1"
+    lower_bound: 1.0
+    upper_bound: 10.0
+    distribution: uniform
+  b:
+    unit: "1"
+    lower_bound: 0.1
+    upper_bound: 5.0
+    distribution: loguniform
+constraints:
+  - "b > 0"
+  - "a > 0"
+validity:
+  assumptions:
+    - "The relationship saturates at a"
+    - "b is the half-saturation constant"
+  regime: "x in [0.1, 20]"
+ground_truth:
+  kind: analytical
+  verification:
+    - symbolic
+    - numerical
+  invariants:
+    - "y tends to a as x grows"
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 220
+  noise_model: gaussian
+  noise_level: 0.02
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: loguniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+    - check_dimensions
+    - calibrate
+    - rank_candidates
+    - validate_results
+    - report
+  action_plan:
+    - dimensional_analysis
+    - calibrate
+    - rank_candidates
+    - independent_validation
+    - report

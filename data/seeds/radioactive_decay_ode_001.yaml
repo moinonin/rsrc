@@ -1,0 +1,88 @@
+seed_id: radioactive_decay_ode_001
+version: 1.0.0
+domain: quantum
+description: Identify the decay constant of a radioactive sample from activity trajectories.
+problem_classes:
+- differential_equation_identification
+- parameter_estimation
+system:
+  type: ode
+  state:
+  - N
+  rhs:
+    N: -lam*N
+  indep: t
+  t_span:
+  - 0.0
+  - 20.0
+  y0:
+    N: 1000.0
+variables:
+- name: t
+  symbol: t
+  role: independent
+  unit: s
+  description: Time
+  domain:
+    minimum: 0.0
+    maximum: 20.0
+- name: lam
+  symbol: lam
+  role: parameter
+  unit: 1/s
+  description: Decay constant
+  domain:
+    minimum: 0.02
+    maximum: 0.5
+- name: N
+  symbol: N
+  role: state
+  unit: '1'
+  description: Number of nuclei
+parameters:
+  lam:
+    unit: 1/s
+    description: Decay constant
+    lower_bound: 0.02
+    upper_bound: 0.5
+    distribution: uniform
+constraints:
+- lam > 0
+validity:
+  assumptions:
+  - First-order decay
+  - Closed sample
+  regime: t in [0.0, 20.0]
+ground_truth:
+  kind: numerical
+  method: scipy_solve_ivp_dop853
+  verification:
+  - convergence
+  - invariant
+  rtol: 1.0e-10
+  atol: 1.0e-12
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 256
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - simulate
+  - verify
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - simulation
+  - stiffness_analysis
+  - independent_validation
+  - report

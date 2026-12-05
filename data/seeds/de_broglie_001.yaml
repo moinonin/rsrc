@@ -1,0 +1,77 @@
+seed_id: de_broglie_001
+version: 1.0.0
+domain: quantum
+description: Recover the de Broglie wavelength scaling from momentum observations.
+problem_classes:
+- equation_discovery
+- parameter_estimation
+system:
+  type: explicit
+  expression: h/p
+  dependent: lam
+variables:
+- name: p
+  symbol: p
+  role: independent
+  unit: kg*m/s
+  description: Momentum
+  domain:
+    minimum: 0.02
+    maximum: 1.0
+- name: h
+  symbol: h
+  role: parameter
+  unit: J*s
+  description: Planck constant proxy
+  domain:
+    minimum: 0.0001
+    maximum: 0.001
+- name: lam
+  symbol: lam
+  role: dependent
+  unit: m
+  description: Wavelength
+parameters:
+  h:
+    unit: J*s
+    description: Planck constant proxy
+    lower_bound: 0.0001
+    upper_bound: 0.001
+    distribution: uniform
+constraints: []
+validity:
+  assumptions:
+  - Non-relativistic particle
+  regime: declared variable domains
+ground_truth:
+  kind: analytical
+  verification:
+  - symbolic
+  - numerical
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - formulate
+  - calibrate
+  - rank_candidates
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - formulation
+  - calibration
+  - rank_candidates
+  - independent_validation
+  - report

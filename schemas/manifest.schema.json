@@ -1,0 +1,52 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "dataset": {
+      "additionalProperties": true,
+      "title": "Dataset",
+      "type": "object"
+    },
+    "generator_version": {
+      "default": "1.0.0",
+      "title": "Generator Version",
+      "type": "string"
+    },
+    "provenance": {
+      "additionalProperties": true,
+      "title": "Provenance",
+      "type": "object"
+    },
+    "quality": {
+      "additionalProperties": true,
+      "title": "Quality",
+      "type": "object"
+    },
+    "rosolver": {
+      "additionalProperties": true,
+      "title": "Rosolver",
+      "type": "object"
+    },
+    "schema_version": {
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "seeds": {
+      "additionalProperties": true,
+      "title": "Seeds",
+      "type": "object"
+    },
+    "splits": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Splits",
+      "type": "object"
+    }
+  },
+  "required": [
+    "dataset"
+  ],
+  "title": "DatasetManifest",
+  "type": "object"
+}

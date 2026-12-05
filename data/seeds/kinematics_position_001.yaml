@@ -1,0 +1,92 @@
+seed_id: kinematics_position_001
+version: 1.0.0
+domain: mechanics
+description: Recover position under constant acceleration from time and position observations.
+problem_classes:
+- equation_discovery
+- parameter_estimation
+system:
+  type: explicit
+  expression: u*t + 0.5*a*t**2
+  dependent: s
+variables:
+- name: t
+  symbol: t
+  role: independent
+  unit: s
+  description: Time
+  domain:
+    minimum: 0.0
+    maximum: 10.0
+- name: u
+  symbol: u
+  role: parameter
+  unit: m/s
+  description: Initial velocity
+  domain:
+    minimum: -5.0
+    maximum: 5.0
+- name: a
+  symbol: a
+  role: parameter
+  unit: m/s^2
+  description: Acceleration
+  domain:
+    minimum: -3.0
+    maximum: 3.0
+- name: s
+  symbol: s
+  role: dependent
+  unit: m
+  description: Position
+parameters:
+  u:
+    unit: m/s
+    description: Initial velocity
+    lower_bound: -5.0
+    upper_bound: 5.0
+    distribution: uniform
+  a:
+    unit: m/s^2
+    description: Acceleration
+    lower_bound: -3.0
+    upper_bound: 3.0
+    distribution: uniform
+constraints: []
+validity:
+  assumptions:
+  - Constant acceleration
+  - Motion in one dimension
+  regime: declared variable domains
+ground_truth:
+  kind: analytical
+  verification:
+  - symbolic
+  - numerical
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - formulate
+  - calibrate
+  - rank_candidates
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - formulation
+  - calibration
+  - rank_candidates
+  - independent_validation
+  - report

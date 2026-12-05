@@ -1,0 +1,108 @@
+seed_id: gaussian_curve_001
+version: 1.0.0
+domain: statistics
+description: Recover amplitude, centre, and width of a Gaussian peak.
+problem_classes:
+- equation_discovery
+- parameter_estimation
+system:
+  type: explicit
+  expression: A*exp(-(x - mu)**2/(2*sigma**2))
+  dependent: y
+variables:
+- name: x
+  symbol: x
+  role: independent
+  unit: '1'
+  description: Input
+  domain:
+    minimum: -5.0
+    maximum: 5.0
+- name: A
+  symbol: A
+  role: parameter
+  unit: '1'
+  description: Amplitude
+  domain:
+    minimum: 1.0
+    maximum: 10.0
+- name: mu
+  symbol: mu
+  role: parameter
+  unit: '1'
+  description: Centre
+  domain:
+    minimum: -2.0
+    maximum: 2.0
+- name: sigma
+  symbol: sigma
+  role: parameter
+  unit: '1'
+  description: Width
+  domain:
+    minimum: 0.5
+    maximum: 2.0
+- name: y
+  symbol: y
+  role: dependent
+  unit: '1'
+  description: Response
+parameters:
+  A:
+    unit: '1'
+    description: Amplitude
+    lower_bound: 1.0
+    upper_bound: 10.0
+    distribution: uniform
+  mu:
+    unit: '1'
+    description: Centre
+    lower_bound: -2.0
+    upper_bound: 2.0
+    distribution: uniform
+  sigma:
+    unit: '1'
+    description: Width
+    lower_bound: 0.5
+    upper_bound: 2.0
+    distribution: uniform
+constraints:
+- A > 0
+- sigma > 0
+validity:
+  assumptions:
+  - Symmetric peak
+  - Independent observations
+  regime: declared variable domains
+ground_truth:
+  kind: analytical
+  verification:
+  - symbolic
+  - numerical
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - formulate
+  - calibrate
+  - rank_candidates
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - formulation
+  - calibration
+  - rank_candidates
+  - independent_validation
+  - report

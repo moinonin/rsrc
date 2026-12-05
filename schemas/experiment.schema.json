@@ -1,0 +1,187 @@
+{
+  "$defs": {
+    "ExperimentMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "difficulty": {
+          "title": "Difficulty",
+          "type": "string"
+        },
+        "domain": {
+          "title": "Domain",
+          "type": "string"
+        },
+        "generator_version": {
+          "title": "Generator Version",
+          "type": "string"
+        },
+        "problem_classes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Problem Classes",
+          "type": "array"
+        },
+        "random_seed": {
+          "title": "Random Seed",
+          "type": "integer"
+        },
+        "scenario": {
+          "default": "baseline",
+          "title": "Scenario",
+          "type": "string"
+        }
+      },
+      "required": [
+        "domain",
+        "problem_classes",
+        "difficulty",
+        "generator_version",
+        "random_seed"
+      ],
+      "title": "ExperimentMetadata",
+      "type": "object"
+    },
+    "ProblemView": {
+      "additionalProperties": false,
+      "properties": {
+        "available_tools": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Available Tools",
+          "type": "array"
+        },
+        "constraints": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Constraints",
+          "type": "array"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "known_assumptions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Known Assumptions",
+          "type": "array"
+        },
+        "observations_ref": {
+          "title": "Observations Ref",
+          "type": "string"
+        },
+        "variables": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Variables",
+          "type": "array"
+        }
+      },
+      "required": [
+        "description",
+        "variables",
+        "observations_ref"
+      ],
+      "title": "ProblemView",
+      "type": "object"
+    },
+    "ProvenanceSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "config_hash": {
+          "default": "",
+          "title": "Config Hash",
+          "type": "string"
+        },
+        "created_at": {
+          "default": "1970-01-01T00:00:00Z",
+          "title": "Created At",
+          "type": "string"
+        },
+        "generator_hash": {
+          "default": "",
+          "title": "Generator Hash",
+          "type": "string"
+        },
+        "generator_version": {
+          "default": "1.0.0",
+          "title": "Generator Version",
+          "type": "string"
+        },
+        "seed_id": {
+          "title": "Seed Id",
+          "type": "string"
+        },
+        "source_type": {
+          "const": "synthetic",
+          "default": "synthetic",
+          "title": "Source Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "seed_id"
+      ],
+      "title": "ProvenanceSpec",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "evaluation": {
+      "additionalProperties": true,
+      "title": "Evaluation",
+      "type": "object"
+    },
+    "experiment_id": {
+      "title": "Experiment Id",
+      "type": "string"
+    },
+    "ground_truth_ref": {
+      "title": "Ground Truth Ref",
+      "type": "string"
+    },
+    "metadata": {
+      "$ref": "#/$defs/ExperimentMetadata"
+    },
+    "problem": {
+      "$ref": "#/$defs/ProblemView"
+    },
+    "provenance": {
+      "$ref": "#/$defs/ProvenanceSpec"
+    },
+    "schema_version": {
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "seed_id": {
+      "title": "Seed Id",
+      "type": "string"
+    },
+    "trajectory": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Trajectory",
+      "type": "array"
+    }
+  },
+  "required": [
+    "experiment_id",
+    "seed_id",
+    "metadata",
+    "problem",
+    "ground_truth_ref",
+    "provenance"
+  ],
+  "title": "ExperimentRecord",
+  "type": "object"
+}

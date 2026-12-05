@@ -1,0 +1,134 @@
+seed_id: sir_ode_001
+version: 1.0.0
+domain: dynamical_systems
+description: Identify transmission and recovery rates from susceptible-infected-recovered trajectories.
+problem_classes:
+- differential_equation_identification
+- parameter_estimation
+system:
+  type: ode
+  state:
+  - S
+  - I
+  - R
+  rhs:
+    S: -beta*S*I/N
+    I: beta*S*I/N - gamma*I
+    R: gamma*I
+  indep: t
+  t_span:
+  - 0.0
+  - 50.0
+  y0:
+    S: 990.0
+    I: 10.0
+    R: 0.0
+variables:
+- name: t
+  symbol: t
+  role: independent
+  unit: s
+  description: Time
+  domain:
+    minimum: 0.0
+    maximum: 50.0
+- name: beta
+  symbol: beta
+  role: parameter
+  unit: 1/s
+  description: Transmission rate
+  domain:
+    minimum: 0.1
+    maximum: 1.0
+- name: gamma
+  symbol: gamma
+  role: parameter
+  unit: 1/s
+  description: Recovery rate
+  domain:
+    minimum: 0.05
+    maximum: 0.5
+- name: N
+  symbol: N
+  role: parameter
+  unit: '1'
+  description: Total population
+  domain:
+    minimum: 1000.0
+    maximum: 1000.0
+- name: S
+  symbol: S
+  role: state
+  unit: '1'
+  description: Susceptible
+- name: I
+  symbol: I
+  role: state
+  unit: '1'
+  description: Infected
+- name: R
+  symbol: R
+  role: state
+  unit: '1'
+  description: Recovered
+parameters:
+  beta:
+    unit: 1/s
+    description: Transmission rate
+    lower_bound: 0.1
+    upper_bound: 1.0
+    distribution: uniform
+  gamma:
+    unit: 1/s
+    description: Recovery rate
+    lower_bound: 0.05
+    upper_bound: 0.5
+    distribution: uniform
+  N:
+    unit: '1'
+    description: Total population
+    lower_bound: 1000.0
+    upper_bound: 1000.0
+    distribution: uniform
+constraints:
+- beta > 0
+- gamma > 0
+validity:
+  assumptions:
+  - Homogeneous mixing
+  - Closed population
+  - Permanent immunity
+  regime: t in [0.0, 50.0]
+ground_truth:
+  kind: numerical
+  method: scipy_solve_ivp_dop853
+  verification:
+  - convergence
+  - invariant
+  rtol: 1.0e-10
+  atol: 1.0e-12
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 256
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - simulate
+  - verify
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - simulation
+  - stiffness_analysis
+  - independent_validation
+  - report

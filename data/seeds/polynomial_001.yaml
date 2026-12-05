@@ -1,0 +1,105 @@
+seed_id: polynomial_001
+version: 1.0.0
+domain: algebra
+description: "Recover a quadratic relationship from noisy observations."
+problem_classes:
+  - equation_discovery
+  - parameter_estimation
+  - model_selection
+system:
+  type: explicit
+  expression: "a*x**2 + b*x + c"
+  dependent: y
+variables:
+  - name: x
+    symbol: x
+    role: independent
+    unit: "1"
+    description: "Input variable"
+    domain:
+      minimum: -4.0
+      maximum: 4.0
+    sampler: uniform
+  - name: a
+    symbol: a
+    role: parameter
+    unit: "1"
+    description: "Quadratic coefficient"
+    domain:
+      minimum: -3.0
+      maximum: 3.0
+  - name: b
+    symbol: b
+    role: parameter
+    unit: "1"
+    description: "Linear coefficient"
+    domain:
+      minimum: -5.0
+      maximum: 5.0
+  - name: c
+    symbol: c
+    role: parameter
+    unit: "1"
+    description: "Constant term"
+    domain:
+      minimum: -10.0
+      maximum: 10.0
+  - name: y
+    symbol: y
+    role: dependent
+    unit: "1"
+    description: "Observed response"
+parameters:
+  a:
+    unit: "1"
+    lower_bound: -3.0
+    upper_bound: 3.0
+    distribution: uniform
+  b:
+    unit: "1"
+    lower_bound: -5.0
+    upper_bound: 5.0
+    distribution: uniform
+  c:
+    unit: "1"
+    lower_bound: -10.0
+    upper_bound: 10.0
+    distribution: uniform
+constraints:
+  - "Abs(a) > 0"
+validity:
+  assumptions:
+    - "The relationship is quadratic in x"
+    - "The observation noise is additive"
+  regime: "x in [-4, 4]"
+ground_truth:
+  kind: analytical
+  verification:
+    - symbolic
+    - numerical
+  invariants:
+    - "second finite difference is constant"
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 240
+  noise_model: gaussian
+  noise_level: 0.02
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+    - check_dimensions
+    - calibrate
+    - rank_candidates
+    - validate_results
+    - report
+  action_plan:
+    - dimensional_analysis
+    - calibrate
+    - rank_candidates
+    - independent_validation
+    - report

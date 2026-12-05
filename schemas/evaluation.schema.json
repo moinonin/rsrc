@@ -1,0 +1,46 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "calibration": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Calibration",
+      "type": "object"
+    },
+    "decision": {
+      "additionalProperties": true,
+      "title": "Decision",
+      "type": "object"
+    },
+    "equation_recovery": {
+      "additionalProperties": true,
+      "title": "Equation Recovery",
+      "type": "object"
+    },
+    "evaluation_version": {
+      "default": "1.0.0",
+      "title": "Evaluation Version",
+      "type": "string"
+    },
+    "generalization": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Generalization",
+      "type": "object"
+    },
+    "physical_validation": {
+      "additionalProperties": true,
+      "title": "Physical Validation",
+      "type": "object"
+    },
+    "uncertainty": {
+      "additionalProperties": true,
+      "title": "Uncertainty",
+      "type": "object"
+    }
+  },
+  "title": "EvaluationReport",
+  "type": "object"
+}

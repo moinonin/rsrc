@@ -1,0 +1,91 @@
+seed_id: exponential_growth_001
+version: 1.0.0
+domain: calculus
+description: Recover the initial value and growth rate of an exponential process.
+problem_classes:
+- equation_discovery
+- parameter_estimation
+system:
+  type: explicit
+  expression: y0*exp(k*t)
+  dependent: y
+variables:
+- name: t
+  symbol: t
+  role: independent
+  unit: s
+  description: Time
+  domain:
+    minimum: 0.0
+    maximum: 10.0
+- name: y0
+  symbol: y0
+  role: parameter
+  unit: '1'
+  description: Initial value
+  domain:
+    minimum: 1.0
+    maximum: 10.0
+- name: k
+  symbol: k
+  role: parameter
+  unit: 1/s
+  description: Growth rate
+  domain:
+    minimum: 0.05
+    maximum: 1.0
+- name: y
+  symbol: y
+  role: dependent
+  unit: '1'
+  description: Response
+parameters:
+  y0:
+    unit: '1'
+    description: Initial value
+    lower_bound: 1.0
+    upper_bound: 10.0
+    distribution: uniform
+  k:
+    unit: 1/s
+    description: Growth rate
+    lower_bound: 0.05
+    upper_bound: 1.0
+    distribution: uniform
+constraints: []
+validity:
+  assumptions:
+  - Constant relative growth rate
+  regime: declared variable domains
+ground_truth:
+  kind: analytical
+  verification:
+  - symbolic
+  - numerical
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - formulate
+  - calibrate
+  - rank_candidates
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - formulation
+  - calibration
+  - rank_candidates
+  - independent_validation
+  - report

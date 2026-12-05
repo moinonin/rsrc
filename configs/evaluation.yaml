@@ -1,0 +1,21 @@
+version: "1.0.0"
+acceptance:
+  structural_match_required: false
+  max_calibration_rmse: 0.05
+  max_held_out_rmse: 0.10
+  max_extrapolation_rmse: 0.20
+  min_r_squared: 0.90
+  require_dimensional_consistency: true
+  max_constraint_violations: 0
+  max_complexity: 12
+split:
+  train: 0.80
+  validation: 0.10
+  test: 0.10
+  strategy: family_and_lineage
+quality:
+  max_duplicate_rate: 0.01
+  max_invalid_rate: 0.05
+  require_ground_truth_verification: true
+  require_reproducibility: true
+  max_leakage_incidents: 0

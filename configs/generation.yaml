@@ -1,0 +1,40 @@
+version: "1.0.0"
+generator: rsrc
+defaults:
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.02
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  outlier_scale: 5.0
+  sampler: uniform
+  scenario: baseline
+scenarios:
+  baseline:
+    description: "Clean, low-noise observations for exact recovery."
+    noise_level: 0.01
+    missing_rate: 0.0
+    outlier_rate: 0.0
+  noise_low:
+    description: "Low noise; tests robust discovery."
+    noise_level: 0.02
+  noise_moderate:
+    description: "Moderate noise; tests model discrimination."
+    noise_level: 0.08
+  noise_high:
+    description: "High noise; tests uncertainty awareness."
+    noise_level: 0.20
+  missing:
+    description: "Incomplete observations."
+    missing_rate: 0.15
+  outliers:
+    description: "Robustness to corrupted points."
+    outlier_rate: 0.03
+    outlier_scale: 6.0
+  hard:
+    description: "Combined stress scenario."
+    noise_level: 0.12
+    missing_rate: 0.10
+    outlier_rate: 0.02
+    sample_count: 120

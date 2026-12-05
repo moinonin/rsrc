@@ -1,0 +1,62 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "candidate_id": {
+      "title": "Candidate Id",
+      "type": "string"
+    },
+    "canonical_expression": {
+      "default": "",
+      "title": "Canonical Expression",
+      "type": "string"
+    },
+    "evaluation": {
+      "additionalProperties": true,
+      "title": "Evaluation",
+      "type": "object"
+    },
+    "expression": {
+      "title": "Expression",
+      "type": "string"
+    },
+    "parameters": {
+      "additionalProperties": {
+        "additionalProperties": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "type": "object"
+      },
+      "title": "Parameters",
+      "type": "object"
+    },
+    "properties": {
+      "additionalProperties": true,
+      "title": "Properties",
+      "type": "object"
+    },
+    "status": {
+      "default": "candidate",
+      "enum": [
+        "candidate",
+        "accepted",
+        "rejected",
+        "inconclusive"
+      ],
+      "title": "Status",
+      "type": "string"
+    }
+  },
+  "required": [
+    "candidate_id",
+    "expression"
+  ],
+  "title": "CandidateEquation",
+  "type": "object"
+}

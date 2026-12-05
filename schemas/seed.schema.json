@@ -1,0 +1,568 @@
+{
+  "$defs": {
+    "DomainSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "maximum": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Maximum"
+        },
+        "maximum_inclusive": {
+          "default": true,
+          "title": "Maximum Inclusive",
+          "type": "boolean"
+        },
+        "minimum": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Minimum"
+        },
+        "minimum_inclusive": {
+          "default": true,
+          "title": "Minimum Inclusive",
+          "type": "boolean"
+        }
+      },
+      "title": "DomainSpec",
+      "type": "object"
+    },
+    "GenerationSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "default": true,
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "missing_rate": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Missing Rate",
+          "type": "number"
+        },
+        "noise_level": {
+          "default": 0.02,
+          "minimum": 0.0,
+          "title": "Noise Level",
+          "type": "number"
+        },
+        "noise_model": {
+          "default": "gaussian",
+          "enum": [
+            "none",
+            "gaussian",
+            "heteroscedastic"
+          ],
+          "title": "Noise Model",
+          "type": "string"
+        },
+        "outlier_rate": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Outlier Rate",
+          "type": "number"
+        },
+        "outlier_scale": {
+          "default": 5.0,
+          "minimum": 1.0,
+          "title": "Outlier Scale",
+          "type": "number"
+        },
+        "relative_noise": {
+          "default": true,
+          "title": "Relative Noise",
+          "type": "boolean"
+        },
+        "sample_count": {
+          "default": 200,
+          "minimum": 2,
+          "title": "Sample Count",
+          "type": "integer"
+        },
+        "sampler": {
+          "default": "uniform",
+          "enum": [
+            "uniform",
+            "loguniform",
+            "integer",
+            "categorical"
+          ],
+          "title": "Sampler",
+          "type": "string"
+        },
+        "scenario": {
+          "default": "baseline",
+          "title": "Scenario",
+          "type": "string"
+        },
+        "version": {
+          "default": "1.0.0",
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "title": "GenerationSpec",
+      "type": "object"
+    },
+    "GroundTruthSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "atol": {
+          "default": 1e-12,
+          "title": "Atol",
+          "type": "number"
+        },
+        "invariants": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Invariants",
+          "type": "array"
+        },
+        "kind": {
+          "enum": [
+            "analytical",
+            "numerical"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "method": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Method"
+        },
+        "notes": {
+          "default": "",
+          "title": "Notes",
+          "type": "string"
+        },
+        "rtol": {
+          "default": 1e-10,
+          "title": "Rtol",
+          "type": "number"
+        },
+        "verification": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Verification",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "GroundTruthSpec",
+      "type": "object"
+    },
+    "MeasurementSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "noise_model": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Noise Model"
+        },
+        "uncertainty": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Uncertainty"
+        }
+      },
+      "title": "MeasurementSpec",
+      "type": "object"
+    },
+    "ParameterSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "distribution": {
+          "default": "uniform",
+          "enum": [
+            "uniform",
+            "loguniform",
+            "integer",
+            "categorical"
+          ],
+          "title": "Distribution",
+          "type": "string"
+        },
+        "lower_bound": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lower Bound"
+        },
+        "true_value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "True Value"
+        },
+        "unit": {
+          "default": "1",
+          "title": "Unit",
+          "type": "string"
+        },
+        "upper_bound": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Upper Bound"
+        }
+      },
+      "title": "ParameterSpec",
+      "type": "object"
+    },
+    "RosolverSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "action_plan": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Action Plan",
+          "type": "array"
+        },
+        "expected_tools": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Expected Tools",
+          "type": "array"
+        },
+        "model_template": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model Template"
+        }
+      },
+      "title": "RosolverSpec",
+      "type": "object"
+    },
+    "SystemSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "dependent": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dependent"
+        },
+        "expression": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expression"
+        },
+        "indep": {
+          "default": "t",
+          "title": "Indep",
+          "type": "string"
+        },
+        "rhs": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Rhs",
+          "type": "object"
+        },
+        "state": {
+          "items": {
+            "type": "string"
+          },
+          "title": "State",
+          "type": "array"
+        },
+        "t_span": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "T Span"
+        },
+        "type": {
+          "enum": [
+            "explicit",
+            "ode"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "y0": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Y0",
+          "type": "object"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "SystemSpec",
+      "type": "object"
+    },
+    "VariableSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "domain": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DomainSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "measurement": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MeasurementSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "independent",
+            "dependent",
+            "parameter",
+            "latent",
+            "control",
+            "state",
+            "derived"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "sampler": {
+          "default": "uniform",
+          "enum": [
+            "uniform",
+            "loguniform",
+            "integer",
+            "categorical"
+          ],
+          "title": "Sampler",
+          "type": "string"
+        },
+        "symbol": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Symbol"
+        },
+        "unit": {
+          "default": "1",
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "role"
+      ],
+      "title": "VariableSpec",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "constraints": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Constraints",
+      "type": "array"
+    },
+    "description": {
+      "default": "",
+      "title": "Description",
+      "type": "string"
+    },
+    "domain": {
+      "title": "Domain",
+      "type": "string"
+    },
+    "generation": {
+      "$ref": "#/$defs/GenerationSpec"
+    },
+    "ground_truth": {
+      "$ref": "#/$defs/GroundTruthSpec"
+    },
+    "parameters": {
+      "additionalProperties": {
+        "$ref": "#/$defs/ParameterSpec"
+      },
+      "title": "Parameters",
+      "type": "object"
+    },
+    "problem_classes": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Problem Classes",
+      "type": "array"
+    },
+    "provenance": {
+      "additionalProperties": true,
+      "title": "Provenance",
+      "type": "object"
+    },
+    "rosolver": {
+      "$ref": "#/$defs/RosolverSpec"
+    },
+    "seed_id": {
+      "title": "Seed Id",
+      "type": "string"
+    },
+    "system": {
+      "$ref": "#/$defs/SystemSpec"
+    },
+    "validity": {
+      "additionalProperties": true,
+      "title": "Validity",
+      "type": "object"
+    },
+    "variables": {
+      "items": {
+        "$ref": "#/$defs/VariableSpec"
+      },
+      "minItems": 1,
+      "title": "Variables",
+      "type": "array"
+    },
+    "version": {
+      "default": "1.0.0",
+      "title": "Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "seed_id",
+    "domain",
+    "problem_classes",
+    "system",
+    "variables",
+    "ground_truth"
+  ],
+  "title": "SeedSpec",
+  "type": "object"
+}

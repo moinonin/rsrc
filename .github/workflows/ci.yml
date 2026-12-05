@@ -1,0 +1,31 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      # RSRC depends on the Rosolver package. Point this at the Rosolver
+      # checkout/release used by the project.
+      - name: Install Rosolver
+        run: pip install "rosolver==0.2.0"
+      - name: Install RSRC
+        run: pip install -e ".[dev]"
+      - name: Lint
+        run: ruff check src tests
+      - name: Type check
+        run: mypy src
+      - name: Tests
+        run: python -m pytest -q
+      - name: Generate smoke corpus
+        run: |
+          python -m rsrc.cli generate --all --count 1 --json
+          python -m rsrc.cli quality --dataset data --json

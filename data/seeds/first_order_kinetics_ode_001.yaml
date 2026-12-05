@@ -1,0 +1,88 @@
+seed_id: first_order_kinetics_ode_001
+version: 1.0.0
+domain: chemistry
+description: Identify the rate constant of a first-order reaction from concentration trajectories.
+problem_classes:
+- differential_equation_identification
+- parameter_estimation
+system:
+  type: ode
+  state:
+  - C
+  rhs:
+    C: -k*C
+  indep: t
+  t_span:
+  - 0.0
+  - 20.0
+  y0:
+    C: 1.0
+variables:
+- name: t
+  symbol: t
+  role: independent
+  unit: s
+  description: Time
+  domain:
+    minimum: 0.0
+    maximum: 20.0
+- name: k
+  symbol: k
+  role: parameter
+  unit: 1/s
+  description: Rate constant
+  domain:
+    minimum: 0.02
+    maximum: 0.5
+- name: C
+  symbol: C
+  role: state
+  unit: '1'
+  description: Concentration
+parameters:
+  k:
+    unit: 1/s
+    description: Rate constant
+    lower_bound: 0.02
+    upper_bound: 0.5
+    distribution: uniform
+constraints:
+- k > 0
+validity:
+  assumptions:
+  - First-order kinetics
+  - Well-mixed reactor
+  regime: t in [0.0, 20.0]
+ground_truth:
+  kind: numerical
+  method: scipy_solve_ivp_dop853
+  verification:
+  - convergence
+  - invariant
+  rtol: 1.0e-10
+  atol: 1.0e-12
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 256
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - simulate
+  - verify
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - simulation
+  - stiffness_analysis
+  - independent_validation
+  - report

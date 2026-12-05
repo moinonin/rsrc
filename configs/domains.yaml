@@ -1,0 +1,38 @@
+version: "1.0.0"
+domains:
+  algebra:
+    description: "Polynomial, rational, and functional relationships."
+    seed_tier: launch
+  calculus:
+    description: "Derivatives, integrals, exponential and logarithmic laws."
+    seed_tier: launch
+  mechanics:
+    description: "Motion, forces, oscillations, energy."
+    seed_tier: launch
+  fluid_mechanics:
+    description: "Continuity, Bernoulli, drag, pipe flow, Navier-Stokes."
+    seed_tier: scale
+  heat_transfer:
+    description: "Conduction, convection, radiation, heat exchangers."
+    seed_tier: scale
+  thermodynamics:
+    description: "Ideal gas, entropy, Carnot, phase relations."
+    seed_tier: scale
+  electromagnetism:
+    description: "Coulomb, Ohm, Faraday, Maxwell, circuits."
+    seed_tier: scale
+  quantum:
+    description: "Schrodinger, de Broglie, photoelectric, hydrogen."
+    seed_tier: scale
+  dynamical_systems:
+    description: "SIR, Lotka-Volterra, van der Pol, Lorenz."
+    seed_tier: scale
+  statistics:
+    description: "Regression, Bayes, MLE, goodness of fit."
+    seed_tier: scale
+  finance:
+    description: "Compounding, GBM, Black-Scholes, CAPM."
+    seed_tier: scale
+  numerical_pde:
+    description: "Advection, diffusion, Burgers, conservation laws."
+    seed_tier: scale

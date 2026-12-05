@@ -1,0 +1,92 @@
+seed_id: doppler_001
+version: 1.0.0
+domain: waves
+description: Recover source frequency and wave speed from observed frequency and source velocity.
+problem_classes:
+- equation_discovery
+- parameter_estimation
+system:
+  type: explicit
+  expression: f_s*(v/(v - v_s))
+  dependent: f_obs
+variables:
+- name: v_s
+  symbol: v_s
+  role: independent
+  unit: m/s
+  description: Source velocity
+  domain:
+    minimum: 0.0
+    maximum: 20.0
+- name: f_s
+  symbol: f_s
+  role: parameter
+  unit: 1/s
+  description: Source frequency
+  domain:
+    minimum: 100.0
+    maximum: 1000.0
+- name: v
+  symbol: v
+  role: parameter
+  unit: m/s
+  description: Wave speed
+  domain:
+    minimum: 30.0
+    maximum: 50.0
+- name: f_obs
+  symbol: f_obs
+  role: dependent
+  unit: 1/s
+  description: Observed frequency
+parameters:
+  f_s:
+    unit: 1/s
+    description: Source frequency
+    lower_bound: 100.0
+    upper_bound: 1000.0
+    distribution: uniform
+  v:
+    unit: m/s
+    description: Wave speed
+    lower_bound: 30.0
+    upper_bound: 50.0
+    distribution: uniform
+constraints: []
+validity:
+  assumptions:
+  - Source moving toward observer
+  - Still medium
+  regime: declared variable domains
+ground_truth:
+  kind: analytical
+  verification:
+  - symbolic
+  - numerical
+  invariants: []
+generation:
+  enabled: true
+  version: 1.0.0
+  sample_count: 200
+  noise_model: gaussian
+  noise_level: 0.01
+  relative_noise: true
+  missing_rate: 0.0
+  outlier_rate: 0.0
+  sampler: uniform
+  scenario: baseline
+rosolver:
+  expected_tools:
+  - check_dimensions
+  - formulate
+  - calibrate
+  - rank_candidates
+  - validate_results
+  - report
+  action_plan:
+  - dimensional_analysis
+  - formulation
+  - calibration
+  - rank_candidates
+  - independent_validation
+  - report
