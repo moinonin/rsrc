@@ -1,13 +1,13 @@
 # RSRC scientific-LLM baseline — model card
 
-- model: glm-5.3-flash
-- served_by: Ollama Cloud (https://ollama.com)
+- model: nvidia/nemotron-3-ultra-550b-a55b
+- served_by: nvidia
 - task: zero-shot scientific reasoning over RSRC-EVAL
 - eval dataset: data/releases/rsrc-v0.1.0/eval
 - items evaluated: 24
-- tool_call_validity: None
-- tool_action_accuracy: None
-- formulation_accuracy: None
+- tool_call_validity: 1.0
+- tool_action_accuracy: 0.166667
+- formulation_accuracy: 0.0
 
 ## Decision record
 
@@ -21,9 +21,4 @@
 
 - Zero-shot prompting only; no gradient updates were applied to the model.
 - Metrics are computed only over the bounded item sample recorded above.
-
-## Blocked runs
-
-- 24 request(s) failed; no metrics were fabricated.
-- First error: Ollama reported insufficient usage credits (402). Add credits before retrying.
 

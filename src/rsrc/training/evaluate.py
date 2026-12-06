@@ -16,7 +16,7 @@ import argparse
 import json
 from pathlib import Path
 
-from rsrc.training.baselines import evaluate_llm_items
+from rsrc.training.baselines import evaluate_llm_items, evaluate_llm_items_with
 
 SYSTEM = (
     "You are the RSRC scientific-LLM baseline. Answer strictly from the supplied "
@@ -32,6 +32,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dataset", required=True, help="directory containing eval.jsonl")
     parser.add_argument("--limit", type=int, default=20, help="maximum eval items per kind")
     parser.add_argument("--timeout", type=float, default=120.0)
+    parser.add_argument(
+        "--provider",
+        default="ollama",
+        choices=["ollama", "nvidia", "gemini"],
+        help="hosting provider for the baseline model",
+    )
     args = parser.parse_args(argv)
 
     dataset = Path(args.dataset)
@@ -41,7 +47,9 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     items = [json.loads(line) for line in items_path.read_text().splitlines() if line.strip()]
 
-    model_name = args.model_name or _card_model(args.model) or "glm-5.3-flash"
+    # Precedence: explicit flag > provider default. The stored card documents a
+    # previous run and never selects the model for a different provider.
+    model_name = args.model_name or _default_model(args.provider)
     selected: list[dict] = []
     per_kind: dict[str, int] = {}
     for item in items:
@@ -56,10 +64,18 @@ def main(argv: list[str] | None = None) -> int:
         item["prompt"]["question"] = f"{item['prompt']['question']}\n\n{SYSTEM}"
         selected.append(item)
 
-    metrics = evaluate_llm_items(
-        selected, model=model_name, limit=None, timeout=args.timeout
-    )
+    if args.provider == "ollama":
+        metrics = evaluate_llm_items(selected, model=model_name, limit=None, timeout=args.timeout)
+    else:
+        metrics = evaluate_llm_items_with(
+            selected,
+            model=model_name,
+            provider=args.provider,
+            limit=None,
+            timeout=args.timeout,
+        )
     metrics["dataset"] = str(dataset)
+    metrics["provider"] = args.provider
     metrics["per_kind_limit"] = args.limit
 
     model_dir = Path(args.model)
@@ -80,12 +96,20 @@ def _card_model(model_dir: str) -> str | None:
     return None
 
 
+def _default_model(provider: str) -> str:
+    return {
+        "ollama": "glm-5.3-flash",
+        "nvidia": "nvidia/nemotron-3-ultra-550b-a55b",
+        "gemini": "gemini-flash-latest",
+    }[provider]
+
+
 def _write_card(path: Path, model_name: str, metrics: dict) -> None:
     lines = [
         "# RSRC scientific-LLM baseline — model card",
         "",
         f"- model: {model_name}",
-        "- served_by: Ollama Cloud (https://ollama.com)",
+        f"- served_by: {metrics.get('provider', 'ollama')}",
         "- task: zero-shot scientific reasoning over RSRC-EVAL",
         f"- eval dataset: {metrics.get('dataset')}",
         f"- items evaluated: {metrics.get('items')}",

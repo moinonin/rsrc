@@ -254,9 +254,61 @@ def evaluate_llm_items(
     limit: int | None = None,
     timeout: float = 120.0,
 ) -> dict[str, Any]:
-    """Zero-shot evaluation of tool-call validity and formulation accuracy."""
+    """Zero-shot evaluation over Ollama Cloud (default provider)."""
     from rsrc.llm.ollama_client import OllamaConfigError, OllamaRequestError, chat
 
+    return _evaluate_llm(
+        items,
+        model=model,
+        chat_fn=lambda prompt, **kwargs: chat(
+            prompt, model=kwargs.get("model", model), timeout=kwargs.get("timeout", timeout)
+        ),
+        error_types=(OllamaConfigError, OllamaRequestError),
+        limit=limit,
+        timeout=timeout,
+    )
+
+
+def evaluate_llm_items_with(
+    items: list[dict[str, Any]],
+    *,
+    model: str,
+    provider: str,
+    limit: int | None = None,
+    timeout: float = 120.0,
+) -> dict[str, Any]:
+    """Zero-shot evaluation over an OpenAI-compatible provider (nvidia, gemini)."""
+    from rsrc.llm.openai_compat import (
+        OpenAICompatConfigError,
+        OpenAICompatRequestError,
+        chat,
+    )
+
+    return _evaluate_llm(
+        items,
+        model=model,
+        chat_fn=lambda prompt, **kwargs: chat(
+            prompt,
+            model=kwargs.get("model", model),
+            provider=provider,
+            timeout=kwargs.get("timeout", timeout),
+        ),
+        error_types=(OpenAICompatConfigError, OpenAICompatRequestError),
+        limit=limit,
+        timeout=timeout,
+    )
+
+
+def _evaluate_llm(
+    items: list[dict[str, Any]],
+    *,
+    model: str,
+    chat_fn: Any,
+    error_types: tuple[type[Exception], ...],
+    limit: int | None = None,
+    timeout: float = 120.0,
+) -> dict[str, Any]:
+    """Zero-shot evaluation of tool-call validity and formulation accuracy."""
     adapter_actions = set(RosolverAdapter().supported_actions())
     subset = items if limit is None else items[:limit]
     metrics: dict[str, Any] = {
@@ -270,6 +322,7 @@ def evaluate_llm_items(
     validity_scores: list[float] = []
     action_scores: list[float] = []
     formulation_scores: list[float] = []
+    formulation_lenient: list[float] = []
 
     for item in subset:
         prompt = (
@@ -277,8 +330,8 @@ def evaluate_llm_items(
             "Respond with a single JSON object and nothing else."
         )
         try:
-            reply = chat(prompt, model=model, timeout=timeout)
-        except (OllamaConfigError, OllamaRequestError) as exc:
+            reply = chat_fn(prompt, model=model, timeout=timeout)
+        except error_types as exc:
             metrics["errors"].append(str(exc))
             continue
         payload = _extract_json_object(reply)
@@ -292,14 +345,26 @@ def evaluate_llm_items(
                 continue
             tool = str(payload.get("tool", ""))
             action = normalize_action(str(payload.get("action", tool)))
-            validity_scores.append(1.0 if tool in adapter_actions else 0.0)
+            # Accept either RSRC's adapter action names or Rosolver's own MCP
+            # tool names (rosolver_check_dimensions, tool_formulate, ...): a
+            # general model cannot be expected to know RSRC's internal aliases.
+            known = _known_tool(tool, adapter_actions)
+            validity_scores.append(1.0 if known else 0.0)
             action_scores.append(1.0 if action == normalize_action(expected_action) else 0.0)
         elif kind == "equation_recovery":
             reference_equation = str(item["reference"].get("equation", ""))
             proposed = _extract_equation(reply)
-            formulation_scores.append(
-                1.0 if proposed and _equations_compatible(proposed, reference_equation) else 0.0
-            )
+            if proposed:
+                exact = _equations_compatible(proposed, reference_equation)
+                formulation_scores.append(1.0 if exact else 0.0)
+                # Leniency: same number of free symbols means the model found a
+                # structurally plausible law but renamed variables.
+                formulation_lenient.append(
+                    1.0 if _same_symbol_count(proposed, reference_equation) else 0.0
+                )
+            else:
+                formulation_scores.append(0.0)
+                formulation_lenient.append(0.0)
 
     if validity_scores:
         metrics["tool_call_validity"] = round(sum(validity_scores) / len(validity_scores), 6)
@@ -309,7 +374,37 @@ def evaluate_llm_items(
         metrics["formulation_accuracy"] = round(
             sum(formulation_scores) / len(formulation_scores), 6
         )
+    if formulation_lenient:
+        metrics["formulation_accuracy_same_symbol_count"] = round(
+            sum(formulation_lenient) / len(formulation_lenient), 6
+        )
     return metrics
+
+
+def _same_symbol_count(proposed: str, reference: str) -> bool:
+    import sympy as sp
+
+    try:
+        left = sp.sympify(proposed.split("=", 1)[1] if "=" in proposed else proposed)
+        right = sp.sympify(reference.split("=", 1)[1] if "=" in reference else reference)
+    except Exception:  # sympify raises several parse exception types
+        return False
+    return len(left.free_symbols) == len(right.free_symbols)
+
+
+def _known_tool(tool: str, adapter_actions: set[str]) -> bool:
+    """True when a model-named tool maps onto a Rosolver capability.
+
+    Accepts RSRC adapter action names and Rosolver's own MCP tool names, with
+    or without the ``rosolver_``/``tool_`` prefixes: a general model cannot be
+    expected to know RSRC's internal aliases.
+    """
+    base = str(tool).strip().lower()
+    for prefix in ("rosolver_", "tool_"):
+        if base.startswith(prefix):
+            base = base[len(prefix) :]
+            break
+    return normalize_action(base) in adapter_actions
 
 
 def _extract_equation(text: str) -> str | None:
