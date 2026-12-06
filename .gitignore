@@ -27,3 +27,4 @@ data/releases/
 # Keep seeds and documentation
 !data/seeds/
 !data/README.md
+artifacts/sci-llm-dbg/
