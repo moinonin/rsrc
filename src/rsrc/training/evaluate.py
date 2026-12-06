@@ -33,9 +33,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--limit", type=int, default=20, help="maximum eval items per kind")
     parser.add_argument("--timeout", type=float, default=120.0)
     parser.add_argument(
+        "--no-think",
+        action="store_true",
+        help="append the /no_think soft switch (qwen-family thinking models)",
+    )
+    parser.add_argument(
         "--provider",
         default="ollama",
-        choices=["ollama", "nvidia", "gemini"],
+        choices=["ollama", "nvidia", "gemini", "ollama_local"],
         help="hosting provider for the baseline model",
     )
     args = parser.parse_args(argv)
@@ -73,6 +78,7 @@ def main(argv: list[str] | None = None) -> int:
             provider=args.provider,
             limit=None,
             timeout=args.timeout,
+            prompt_suffix=" /no_think" if args.no_think else "",
         )
     metrics["dataset"] = str(dataset)
     metrics["provider"] = args.provider
@@ -101,6 +107,7 @@ def _default_model(provider: str) -> str:
         "ollama": "glm-5.3-flash",
         "nvidia": "nvidia/nemotron-3-ultra-550b-a55b",
         "gemini": "gemini-flash-latest",
+        "ollama_local": "qwen3.5:4b",
     }[provider]
 
 

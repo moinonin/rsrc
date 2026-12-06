@@ -276,6 +276,7 @@ def evaluate_llm_items_with(
     provider: str,
     limit: int | None = None,
     timeout: float = 120.0,
+    prompt_suffix: str = "",
 ) -> dict[str, Any]:
     """Zero-shot evaluation over an OpenAI-compatible provider (nvidia, gemini)."""
     from rsrc.llm.openai_compat import (
@@ -296,6 +297,7 @@ def evaluate_llm_items_with(
         error_types=(OpenAICompatConfigError, OpenAICompatRequestError),
         limit=limit,
         timeout=timeout,
+        prompt_suffix=prompt_suffix,
     )
 
 
@@ -307,6 +309,7 @@ def _evaluate_llm(
     error_types: tuple[type[Exception], ...],
     limit: int | None = None,
     timeout: float = 120.0,
+    prompt_suffix: str = "",
 ) -> dict[str, Any]:
     """Zero-shot evaluation of tool-call validity and formulation accuracy."""
     adapter_actions = set(RosolverAdapter().supported_actions())
@@ -328,7 +331,7 @@ def _evaluate_llm(
         prompt = (
             f"{item['prompt']['problem']}\n\nTask: {item['prompt']['question']}\n\n"
             "Respond with a single JSON object and nothing else."
-        )
+        ) + prompt_suffix
         try:
             reply = chat_fn(prompt, model=model, timeout=timeout)
         except error_types as exc:

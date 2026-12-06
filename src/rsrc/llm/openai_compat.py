@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import os
 import urllib.error
+import urllib.parse
 import urllib.request
 
 from rsrc.llm.env import load_env_file
@@ -20,10 +21,14 @@ from rsrc.llm.env import load_env_file
 PROVIDER_BASE_URLS = {
     "nvidia": "https://integrate.api.nvidia.com/v1",
     "gemini": "https://generativelanguage.googleapis.com/v1beta/openai",
+    # Local Ollama daemon (no key required). http is allowed only for
+    # loopback hosts — enforced in chat().
+    "ollama_local": "http://localhost:11434/v1",
 }
 PROVIDER_KEY_VARS = {
     "nvidia": ("NVIDIA_API_KEY",),
     "gemini": ("GEMINI_API_KEY", "GOOGLE_API_KEY"),
+    "ollama_local": (),  # local daemon needs no key
 }
 DEFAULT_TIMEOUT_SECONDS = 120.0
 
@@ -37,12 +42,17 @@ class OpenAICompatRequestError(RuntimeError):
 
 
 def api_key(provider: str) -> str:
-    """Return the configured key for a provider without ever logging its value."""
+    """Return the configured key for a provider without ever logging its value.
+
+    Providers with no key requirement (the local Ollama daemon) return "".
+    """
     load_env_file()
     for var in PROVIDER_KEY_VARS.get(provider, ()):
         key = os.environ.get(var, "").strip()
         if key:
             return key
+    if not PROVIDER_KEY_VARS.get(provider, ()):
+        return ""
     raise OpenAICompatConfigError(
         f"No API key for provider {provider!r}. Set one of "
         f"{PROVIDER_KEY_VARS.get(provider, ())} in the project .env or your shell."
@@ -65,7 +75,10 @@ def chat(
     key = api_key(provider)
     url = (base_url or PROVIDER_BASE_URLS.get(provider, "")).rstrip("/") + "/chat/completions"
     if not url.startswith("https://"):
-        raise OpenAICompatRequestError(f"refusing non-https endpoint: {url!r}")
+        # Plain http is only permitted for loopback endpoints (local Ollama).
+        host = urllib.parse.urlsplit(url).hostname or ""
+        if host not in {"localhost", "127.0.0.1", "::1"}:
+            raise OpenAICompatRequestError(f"refusing non-https remote endpoint: {url!r}")
 
     messages: list[dict[str, str]] = []
     if system:
@@ -74,16 +87,13 @@ def chat(
     payload = json.dumps(
         {"model": model, "messages": messages, "temperature": temperature, "stream": False}
     ).encode()
-    request = urllib.request.Request(
-        url,
-        data=payload,
-        headers={
-            "Authorization": f"Bearer {key}",
-            "Content-Type": "application/json",
-            "Accept": "application/json",
-        },
-        method="POST",
-    )
+    headers = {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+    }
+    if key:
+        headers["Authorization"] = f"Bearer {key}"
+    request = urllib.request.Request(url, data=payload, headers=headers, method="POST")
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
             body = json.loads(response.read().decode())

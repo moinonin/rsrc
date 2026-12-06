@@ -1,0 +1,22 @@
+{
+  "dataset": "data/releases/rsrc-v0.1.0/eval",
+  "errors": [
+    "Could not reach http://localhost:11434/v1/chat/completions: TimeoutError: timed out",
+    "Could not reach http://localhost:11434/v1/chat/completions: TimeoutError: timed out",
+    "Could not reach http://localhost:11434/v1/chat/completions: TimeoutError: timed out",
+    "Could not reach http://localhost:11434/v1/chat/completions: TimeoutError: timed out",
+    "Could not reach http://localhost:11434/v1/chat/completions: TimeoutError: timed out",
+    "Could not reach http://localhost:11434/v1/chat/completions: TimeoutError: timed out",
+    "Could not reach http://localhost:11434/v1/chat/completions: TimeoutError: timed out",
+    "Could not reach http://localhost:11434/v1/chat/completions: TimeoutError: timed out",
+    "Could not reach http://localhost:11434/v1/chat/completions: TimeoutError: timed out"
+  ],
+  "formulation_accuracy": 0.0,
+  "formulation_accuracy_same_symbol_count": 0.0,
+  "items": 24,
+  "model": "qwen3.5:4b",
+  "per_kind_limit": 12,
+  "provider": "ollama_local",
+  "tool_action_accuracy": 0.2,
+  "tool_call_validity": 1.0
+}
