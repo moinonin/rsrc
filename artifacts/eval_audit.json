@@ -1,0 +1,74 @@
+{
+  "difficulty_coverage": {
+    "L1": 437,
+    "L2": 368,
+    "L3": 137
+  },
+  "domain_coverage": {
+    "chemistry": 204,
+    "dynamical_systems": 75,
+    "electromagnetism": 135,
+    "finance": 54,
+    "fluid_mechanics": 99,
+    "heat_transfer": 45,
+    "mechanics": 180,
+    "numerical_pde": 70,
+    "statistics": 45,
+    "thermodynamics": 35
+  },
+  "domains_covered": 10,
+  "family_representation": {
+    "annuity_pv_001": 54,
+    "archimedes_001": 54,
+    "arrhenius_001": 54,
+    "burgers_001": 70,
+    "capacitor_energy_001": 45,
+    "cstr_001": 35,
+    "em_wave_speed_001": 45,
+    "eyring_001": 45,
+    "faraday_law_001": 45,
+    "fick_first_001": 45,
+    "first_order_kinetics_ode_001": 35,
+    "hooke_law_001": 45,
+    "kinematics_velocity_001": 45,
+    "logistic_growth_ode_001": 35,
+    "lotka_volterra_ode_001": 40,
+    "newton_cooling_ode_001": 35,
+    "newton_second_001": 45,
+    "normal_density_001": 45,
+    "rocket_equation_001": 45,
+    "second_order_kinetics_ode_001": 35,
+    "wien_displacement_001": 45
+  },
+  "kind_distribution": {
+    "decision_review": 108,
+    "equation_recovery": 108,
+    "parameter_recovery": 73,
+    "tool_selection": 648,
+    "verification_interpretation": 5
+  },
+  "observations": [
+    "L4/L5 difficulty missing from eval - only L1-L3 represented",
+    "verification_interpretation severely underrepresented - only 5 items, all from burgers_001",
+    "decision_review skewed - 57% accepted, 31% rejected, 11% inconclusive",
+    "parameter_recovery r2 spread - mean 0.736, range -0.148 to 1.0",
+    "tool_selection balanced - good coverage across 10 action types",
+    "dominant eval families - burgers_001 + 4 families at 54 each = 30% of items",
+    "only 21 of 103 seed families in eval - leakage-proof but narrow"
+  ],
+  "release": "rsrc-v0.1.0",
+  "robustness_flag": {
+    "false": 563,
+    "true": 379
+  },
+  "scenario_coverage": {
+    "baseline": 144,
+    "hard": 161,
+    "missing": 137,
+    "noise_low": 164,
+    "noise_moderate": 118,
+    "outliers": 218
+  },
+  "total_items": 942,
+  "unique_families": 21
+}

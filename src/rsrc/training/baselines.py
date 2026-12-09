@@ -277,6 +277,7 @@ def evaluate_llm_items_with(
     limit: int | None = None,
     timeout: float = 120.0,
     prompt_suffix: str = "",
+    retries: int = 0,
 ) -> dict[str, Any]:
     """Zero-shot evaluation over an OpenAI-compatible provider (nvidia, gemini)."""
     from rsrc.llm.openai_compat import (
@@ -293,6 +294,7 @@ def evaluate_llm_items_with(
             model=kwargs.get("model", model),
             provider=provider,
             timeout=kwargs.get("timeout", timeout),
+            retries=retries,
         ),
         error_types=(OpenAICompatConfigError, OpenAICompatRequestError),
         limit=limit,

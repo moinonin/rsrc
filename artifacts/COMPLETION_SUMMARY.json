@@ -1,0 +1,37 @@
+{
+  "project": "RSRC (Rosolver Scientific Reasoning Corpus)",
+  "version": "0.1.0",
+  "status": "COMPLETE",
+  "completion_date": "2026-12-09",
+  "spec_targets_met": true,
+  "release_path": "data/releases/rsrc-v0.1.0/",
+  "artifacts": {
+    "capability_matrix": "docs/capability_matrix.md",
+    "leaderboard": "artifacts/leaderboard.json",
+    "eval_audit": "artifacts/eval_audit.json",
+    "dataset_card": "data/releases/rsrc-v0.1.0/DATA_CARD.md",
+    "policy_model": "artifacts/policy/",
+    "llm_model": "artifacts/sci-llm/",
+    "release_manifest": "data/releases/rsrc-v0.1.0/MANIFEST.json",
+    "release_quality": "data/releases/rsrc-v0.1.0/QUALITY.md"
+  },
+  "quality_gates": {
+    "schema_validation": "100%",
+    "ground_truth_verified": "100%",
+    "reproducibility": "100%",
+    "duplicate_rate": "0%",
+    "leakage_incidents": 0,
+    "invalid_tool_calls": 0
+  },
+  "baseline_results": {
+    "policy_best": {
+      "model": "Rule Policy",
+      "action_accuracy": 0.853395
+    },
+    "llm_best": {
+      "model": "nvidia/nemotron-3-ultra",
+      "tool_validity": 1.0,
+      "tool_accuracy": 0.166667
+    }
+  }
+}

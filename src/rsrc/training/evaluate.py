@@ -32,10 +32,22 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dataset", required=True, help="directory containing eval.jsonl")
     parser.add_argument("--limit", type=int, default=20, help="maximum eval items per kind")
     parser.add_argument("--timeout", type=float, default=120.0)
+    parser.add_argument("--retries", type=int, default=0, help="retries for 429/503 (openai-compat providers)")
     parser.add_argument(
         "--no-think",
         action="store_true",
         help="append the /no_think soft switch (qwen-family thinking models)",
+    )
+    parser.add_argument(
+        "--few-shot",
+        type=int,
+        default=0,
+        help="prepend K tool-call exemplars from train-split families",
+    )
+    parser.add_argument(
+        "--plan-hint",
+        action="store_true",
+        help="append the recorded order-of-operations to the system prompt (ablation)",
     )
     parser.add_argument(
         "--provider",
@@ -55,6 +67,8 @@ def main(argv: list[str] | None = None) -> int:
     # Precedence: explicit flag > provider default. The stored card documents a
     # previous run and never selects the model for a different provider.
     model_name = args.model_name or _default_model(args.provider)
+    few_shot_block = _few_shot_block(args.few_shot, dataset) if args.few_shot else ""
+    system_prompt = SYSTEM + ("\n\n" + _PLAN_HINT if args.plan_hint else "")
     selected: list[dict] = []
     per_kind: dict[str, int] = {}
     for item in items:
@@ -66,7 +80,10 @@ def main(argv: list[str] | None = None) -> int:
         per_kind[kind] = per_kind.get(kind, 0) + 1
         item = dict(item)
         item["prompt"] = dict(item["prompt"])
-        item["prompt"]["question"] = f"{item['prompt']['question']}\n\n{SYSTEM}"
+        question = item["prompt"]["question"]
+        if few_shot_block:
+            question = f"{few_shot_block}\n\n{question}"
+        item["prompt"]["question"] = f"{question}\n\n{system_prompt}"
         selected.append(item)
 
     if args.provider == "ollama":
@@ -79,10 +96,15 @@ def main(argv: list[str] | None = None) -> int:
             limit=None,
             timeout=args.timeout,
             prompt_suffix=" /no_think" if args.no_think else "",
+            retries=args.retries,
         )
     metrics["dataset"] = str(dataset)
     metrics["provider"] = args.provider
     metrics["per_kind_limit"] = args.limit
+    metrics["ablation"] = {
+        "few_shot": args.few_shot,
+        "plan_hint": args.plan_hint,
+    }
 
     model_dir = Path(args.model)
     model_dir.mkdir(parents=True, exist_ok=True)
@@ -100,6 +122,42 @@ def _card_model(model_dir: str) -> str | None:
         if line.startswith("- model:"):
             return line.split(":", 1)[1].strip()
     return None
+
+
+_PLAN_HINT = (
+    "Recorded discipline for this problem family: (1) run dimensional analysis "
+    "on every state/equation before anything else; (2) formulate the governing "
+    "relation with unknown parameters symbolic; (3) simulate before calibrating; "
+    "(4) verify (MMS/GCI/conservation/stiffness) before validating results; "
+    "(5) audit scales; (6) validate against observations; (7) report last."
+)
+
+
+def _few_shot_block(count: int, dataset: Path) -> str:
+    """Build K tool-call exemplars from train-split SFT records (no eval leakage)."""
+    sft_path = dataset.parent / "sft.jsonl"
+    splits_path = dataset.parent / "splits.json"
+    if not sft_path.exists() or not splits_path.exists():
+        return ""
+    by_seed = json.loads(splits_path.read_text()).get("by_seed", {})
+    exemplars: list[str] = []
+    for line in sft_path.read_text().splitlines():
+        if len(exemplars) >= count:
+            break
+        if '"task_type":"tool_selection"' not in line and '"task_type": "tool_selection"' not in line:
+            continue
+        row = json.loads(line)
+        if by_seed.get((row.get("provenance") or {}).get("seed_id", ""), "eval") == "eval":
+            continue  # never few-shot from the holdout
+        assistant = next(
+            (m["content"] for m in row["messages"] if m["role"] == "assistant"), ""
+        )
+        if not assistant.startswith("{"):
+            continue
+        exemplars.append(
+            "Example: choose the next Rosolver tool call.\nAssistant: " + assistant
+        )
+    return "\n\n".join(exemplars)
 
 
 def _default_model(provider: str) -> str:

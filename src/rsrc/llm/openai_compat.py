@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import os
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -68,8 +69,14 @@ def chat(
     timeout: float = DEFAULT_TIMEOUT_SECONDS,
     base_url: str | None = None,
     temperature: float = 0.0,
+    retries: int = 0,
+    backoff_s: float = 20.0,
 ) -> str:
-    """Send one chat completion request and return the reply text."""
+    """Send one chat completion request and return the reply text.
+
+    Transient provider failures (429 rate limit, 503 high demand) are retried
+    with a fixed backoff up to ``retries`` times; every other error raises.
+    """
     if not prompt or not prompt.strip():
         raise OpenAICompatRequestError("prompt must not be empty")
     key = api_key(provider)
@@ -94,20 +101,33 @@ def chat(
     if key:
         headers["Authorization"] = f"Bearer {key}"
     request = urllib.request.Request(url, data=payload, headers=headers, method="POST")
-    try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
-            body = json.loads(response.read().decode())
-    except urllib.error.HTTPError as exc:
-        detail = ""
+    transient_status: int | None = None
+    for attempt in range(retries + 1):
         try:
-            detail = exc.read().decode()[:400]
-        except Exception:  # body already consumed or unreadable
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                body = json.loads(response.read().decode())
+            break
+        except urllib.error.HTTPError as exc:
             detail = ""
-        raise OpenAICompatRequestError(_describe_http_error(exc.code, model, detail)) from exc
-    except Exception as exc:  # network, DNS, timeout, protocol errors
+            try:
+                detail = exc.read().decode()[:400]
+            except Exception:  # body already consumed or unreadable
+                detail = ""
+            if exc.code in {429, 503} and attempt < retries:
+                transient_status = exc.code
+                time.sleep(backoff_s)
+                continue
+            raise OpenAICompatRequestError(
+                _describe_http_error(exc.code, model, detail)
+            ) from exc
+        except Exception as exc:  # network, DNS, timeout, protocol errors
+            raise OpenAICompatRequestError(
+                f"Could not reach {url}: {type(exc).__name__}: {exc}"
+            ) from exc
+    else:  # exhausted retries on a transient status
         raise OpenAICompatRequestError(
-            f"Could not reach {url}: {type(exc).__name__}: {exc}"
-        ) from exc
+            _describe_http_error(transient_status or 503, model, "retries exhausted")
+        )
 
     try:
         content = body["choices"][0]["message"]["content"]

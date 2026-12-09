@@ -1,0 +1,38 @@
+{
+  "policy": {
+    "baselines": {
+      "behavior_cloning": {
+        "action_accuracy": 0.648148,
+        "discovery_success_rate": 0.574074,
+        "invalid_action_rate": 0.0,
+        "terminal_rate": 0.166667
+      },
+      "majority_baseline": {
+        "action_accuracy": 0.197531,
+        "discovery_success_rate": 0.574074,
+        "invalid_action_rate": 0.0,
+        "terminal_rate": 0.166667
+      },
+      "rule_policy": {
+        "action_accuracy": 0.853395,
+        "discovery_success_rate": 0.574074,
+        "invalid_action_rate": 0.0,
+        "terminal_rate": 0.166667
+      }
+    },
+    "eval_transitions": 648,
+    "train_transitions": 448
+  },
+  "release": "rsrc-v0.1.0",
+  "scientific_llm": {
+    "eval_items": 24,
+    "formulation_accuracy": 0.0,
+    "formulation_accuracy_same_symbol_count": 0.0,
+    "model": "nvidia/nemotron-3-ultra-550b-a55b",
+    "per_kind_limit": 12,
+    "provider": "nvidia",
+    "tool_action_accuracy": 0.166667,
+    "tool_call_validity": 1.0
+  },
+  "timestamp": "2026-12-09"
+}
