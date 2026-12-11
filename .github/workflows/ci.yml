@@ -13,10 +13,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      # RSRC depends on the Rosolver package. Point this at the Rosolver
-      # checkout/release used by the project.
+      # Must match pyproject.toml / requirements.txt. The solver-selection
+      # surface used by rsrc.adapters.rosolver does not exist in 0.2.0.
       - name: Install Rosolver
-        run: pip install "rosolver==0.2.0"
+        run: pip install "rosolver @ git+https://github.com/moinonin/rosolver.git@9e642994e3e936f20976039c3d180d478da405da"
       - name: Install RSRC
         run: pip install -e ".[dev]"
       - name: Lint

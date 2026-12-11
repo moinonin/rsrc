@@ -1,0 +1,299 @@
+[
+  {
+    "arm": "arm A  1.5B base, single turn",
+    "short": "A",
+    "kind": "single",
+    "caveat": "",
+    "path": "artifacts/bench_local_base_test.jsonl",
+    "n_items": 52,
+    "accepted_items": 0,
+    "verified_success": 0.0,
+    "verified_success_ci95": [
+      0.0,
+      0.0
+    ],
+    "n_experiments": 12,
+    "accepted_experiments": 0,
+    "per_family": {
+      "arrhenius_001": {
+        "n": 20,
+        "accepted": 0
+      },
+      "first_order_kinetics_ode_001": {
+        "n": 12,
+        "accepted": 0
+      },
+      "kinematics_velocity_001": {
+        "n": 20,
+        "accepted": 0
+      }
+    },
+    "action_matches": 4,
+    "scientific_move": 0,
+    "threshold_limited": 0,
+    "parse_failures": 0,
+    "tool_failures": 0,
+    "schema_normalised": 0,
+    "mean_steps": 0.0,
+    "distinct_actions": 0,
+    "action_histogram": {}
+  },
+  {
+    "arm": "arm B  1.5B base + harness",
+    "short": "B",
+    "kind": "multi",
+    "caveat": "",
+    "path": "artifacts/bench_agent_base.jsonl",
+    "n_items": 52,
+    "accepted_items": 0,
+    "verified_success": 0.0,
+    "verified_success_ci95": [
+      0.0,
+      0.0
+    ],
+    "n_experiments": 12,
+    "accepted_experiments": 0,
+    "per_family": {
+      "arrhenius_001": {
+        "n": 20,
+        "accepted": 0
+      },
+      "first_order_kinetics_ode_001": {
+        "n": 12,
+        "accepted": 0
+      },
+      "kinematics_velocity_001": {
+        "n": 20,
+        "accepted": 0
+      }
+    },
+    "action_matches": 0,
+    "scientific_move": 0,
+    "threshold_limited": 0,
+    "parse_failures": 0,
+    "tool_failures": 259,
+    "schema_normalised": 264,
+    "mean_steps": 6.0,
+    "distinct_actions": 4,
+    "action_histogram": {
+      "calibration": 240,
+      "simulation": 39,
+      "stiffness_analysis": 30,
+      "dimensional_analysis": 3
+    }
+  },
+  {
+    "arm": "arm C  large untrained, single turn",
+    "short": "C",
+    "kind": "single",
+    "caveat": "",
+    "path": "artifacts/bench_subq_test_v2.jsonl",
+    "n_items": 52,
+    "accepted_items": 0,
+    "verified_success": 0.0,
+    "verified_success_ci95": [
+      0.0,
+      0.0
+    ],
+    "n_experiments": 12,
+    "accepted_experiments": 0,
+    "per_family": {
+      "arrhenius_001": {
+        "n": 20,
+        "accepted": 0
+      },
+      "first_order_kinetics_ode_001": {
+        "n": 12,
+        "accepted": 0
+      },
+      "kinematics_velocity_001": {
+        "n": 20,
+        "accepted": 0
+      }
+    },
+    "action_matches": 26,
+    "scientific_move": 0,
+    "threshold_limited": 0,
+    "parse_failures": 0,
+    "tool_failures": 0,
+    "schema_normalised": 0,
+    "mean_steps": 0.0,
+    "distinct_actions": 0,
+    "action_histogram": {}
+  },
+  {
+    "arm": "arm D  large untrained + harness",
+    "short": "D",
+    "kind": "multi",
+    "caveat": "",
+    "path": "artifacts/bench_subq_agent_test.jsonl",
+    "n_items": 52,
+    "accepted_items": 17,
+    "verified_success": 0.3269230769230769,
+    "verified_success_ci95": [
+      0.08333333333333333,
+      0.7
+    ],
+    "n_experiments": 12,
+    "accepted_experiments": 1,
+    "per_family": {
+      "arrhenius_001": {
+        "n": 20,
+        "accepted": 2
+      },
+      "first_order_kinetics_ode_001": {
+        "n": 12,
+        "accepted": 1
+      },
+      "kinematics_velocity_001": {
+        "n": 20,
+        "accepted": 14
+      }
+    },
+    "action_matches": 0,
+    "scientific_move": 23,
+    "threshold_limited": 7,
+    "parse_failures": 12,
+    "tool_failures": 66,
+    "schema_normalised": 135,
+    "mean_steps": 4.865384615384615,
+    "distinct_actions": 8,
+    "action_histogram": {
+      "calibration": 108,
+      "dimensional_analysis": 49,
+      "validate_results": 29,
+      "simulation": 20,
+      "rank_candidates": 17,
+      "formulation": 15,
+      "report": 11,
+      "stiffness_analysis": 4
+    }
+  },
+  {
+    "arm": "arm E  1.5B + SFT + harness",
+    "short": "E",
+    "kind": "multi",
+    "caveat": "",
+    "path": "artifacts/bench_agent_sft.jsonl",
+    "n_items": 52,
+    "accepted_items": 20,
+    "verified_success": 0.38461538461538464,
+    "verified_success_ci95": [
+      0.0,
+      1.0
+    ],
+    "n_experiments": 12,
+    "accepted_experiments": 4,
+    "per_family": {
+      "arrhenius_001": {
+        "n": 20,
+        "accepted": 0
+      },
+      "first_order_kinetics_ode_001": {
+        "n": 12,
+        "accepted": 0
+      },
+      "kinematics_velocity_001": {
+        "n": 20,
+        "accepted": 20
+      }
+    },
+    "action_matches": 0,
+    "scientific_move": 30,
+    "threshold_limited": 10,
+    "parse_failures": 0,
+    "tool_failures": 100,
+    "schema_normalised": 110,
+    "mean_steps": 6.0,
+    "distinct_actions": 5,
+    "action_histogram": {
+      "dimensional_analysis": 112,
+      "calibration": 60,
+      "scale_audit": 60,
+      "formulation": 40,
+      "rank_candidates": 40
+    }
+  },
+  {
+    "arm": "System One, original corpus",
+    "short": "Sys1",
+    "kind": "multi",
+    "caveat": "the Arrhenius family only (20 items, 4 experiments) -- the policy was exercised on the family it repairs, not on the whole split",
+    "path": "artifacts/bench_agent_sys1_arrhenius.jsonl",
+    "n_items": 20,
+    "accepted_items": 20,
+    "verified_success": 1.0,
+    "verified_success_ci95": [
+      1.0,
+      1.0
+    ],
+    "n_experiments": 4,
+    "accepted_experiments": 4,
+    "per_family": {
+      "arrhenius_001": {
+        "n": 20,
+        "accepted": 20
+      }
+    },
+    "action_matches": 0,
+    "scientific_move": 20,
+    "threshold_limited": 0,
+    "parse_failures": 0,
+    "tool_failures": 0,
+    "schema_normalised": 0,
+    "mean_steps": 6.0,
+    "distinct_actions": 5,
+    "action_histogram": {
+      "calibration": 40,
+      "dimensional_analysis": 20,
+      "formulation": 20,
+      "rank_candidates": 20,
+      "scale_audit": 20
+    }
+  },
+  {
+    "arm": "arm D + System One",
+    "short": "D1",
+    "kind": "multi",
+    "caveat": "",
+    "path": "artifacts/bench_subq_agent_sys1_test.jsonl",
+    "n_items": 52,
+    "accepted_items": 26,
+    "verified_success": 0.5,
+    "verified_success_ci95": [
+      0.0,
+      0.75
+    ],
+    "n_experiments": 12,
+    "accepted_experiments": 0,
+    "per_family": {
+      "arrhenius_001": {
+        "n": 20,
+        "accepted": 11
+      },
+      "first_order_kinetics_ode_001": {
+        "n": 12,
+        "accepted": 0
+      },
+      "kinematics_velocity_001": {
+        "n": 20,
+        "accepted": 15
+      }
+    },
+    "action_matches": 0,
+    "scientific_move": 32,
+    "threshold_limited": 6,
+    "parse_failures": 1,
+    "tool_failures": 150,
+    "schema_normalised": 153,
+    "mean_steps": 5.9423076923076925,
+    "distinct_actions": 5,
+    "action_histogram": {
+      "formulation": 121,
+      "rank_candidates": 89,
+      "dimensional_analysis": 52,
+      "calibration": 40,
+      "scale_audit": 7
+    }
+  }
+]

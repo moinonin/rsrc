@@ -1,0 +1,28 @@
+cat > prompt.txt << 'EOF'
+System: You are a scientific reasoning assistant. Use only the supplied problem and observations. Perform dimensional analysis and numerical work through Rosolver tools, and never present an unverified hypothesis as a confirmed law.
+
+User: Problem:
+{
+  "assumptions": ["Single reaction pathway", "Arrhenius regime"],
+  "available_tools": ["check_dimensions", "formulate", "calibrate", "rank_candidates", "validate_results", "report"],
+  "constraints": ["A > 0", "Ea > 0"],
+  "description": "Recover pre-exponential factor and activation energy from temperature and rate observations.",
+  "domain": "chemistry",
+  "observations_ref": "public/observations/rsrc-exp-b174f9e7718a.parquet",
+  "variables": [
+    {"description": "Temperature", "domain": {"maximum": 600.0, "maximum_inclusive": true, "minimum": 300.0, "minimum_inclusive": true}, "name": "T", "role": "independent", "symbol": "T", "unit": "K"},
+    {"bounds": {"lower": 100.0, "upper": 10000.0}, "description": "Pre-exponential factor", "name": "A", "role": "parameter", "symbol": "A", "unit": "1/s"},
+    {"bounds": {"lower": 1000.0, "upper": 10000.0}, "description": "Activation energy", "name": "Ea", "role": "parameter", "symbol": "Ea", "unit": "J/mol"},
+    {"bounds": {"lower": 8.0, "upper": 8.5}, "description": "Gas constant proxy", "name": "R", "role": "parameter", "symbol": "R", "unit": "J/(mol*K)"},
+    {"description": "Rate constant", "name": "k", "role": "dependent", "symbol": "k", "unit": "1/s"}
+  ]
+}
+
+Actions already taken:
+[{"action": "dimensional_analysis", "status": "Passed"}]
+
+Choose the next Rosolver tool call and provide its arguments.
+
+Assistant: Output ONLY a single valid JSON Rosolver tool call. No prose, no explanation, no markdown. Format:
+{"action": "...", "arguments": {...}, "tool": "..."}
+EOF

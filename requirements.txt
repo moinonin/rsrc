@@ -1,1 +1,6 @@
-rosolver==0.2.0
+# rosolver 0.6 line, pinned to the same git commit as pyproject.toml
+-e git+https://github.com/moinonin/rosolver.git@9e642994e3e936f20976039c3d180d478da405da#egg=rosolver
+torch==2.11.0
+transformers
+accelerate
+peft

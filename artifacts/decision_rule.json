@@ -1,0 +1,85 @@
+{
+  "minimum_margin_points": 15.0,
+  "as_written": {
+    "applicable": false,
+    "reason": "arm C is single-turn and has no verified end-to-end outcome; the rule compares measurements of different kinds"
+  },
+  "substance": [
+    {
+      "challenger": "B",
+      "baseline": "D",
+      "challenger_success": 0.0,
+      "baseline_success": 0.3269230769230769,
+      "challenger_ci95": [
+        0.0,
+        0.0
+      ],
+      "baseline_ci95": [
+        0.08333333333333333,
+        0.7
+      ],
+      "margin_points": -32.69230769230769,
+      "margin_at_least_15_points": false,
+      "confidence_intervals_overlap": false,
+      "rule_satisfied": false,
+      "note": "the hypothesis arm vs the large untrained model + harness"
+    },
+    {
+      "challenger": "E",
+      "baseline": "D",
+      "challenger_success": 0.38461538461538464,
+      "baseline_success": 0.3269230769230769,
+      "challenger_ci95": [
+        0.0,
+        1.0
+      ],
+      "baseline_ci95": [
+        0.08333333333333333,
+        0.7
+      ],
+      "margin_points": 5.769230769230771,
+      "margin_at_least_15_points": false,
+      "confidence_intervals_overlap": true,
+      "rule_satisfied": false,
+      "note": "the trained small model vs the large untrained model"
+    },
+    {
+      "challenger": "D1",
+      "baseline": "D",
+      "challenger_success": 0.5,
+      "baseline_success": 0.3269230769230769,
+      "challenger_ci95": [
+        0.0,
+        0.75
+      ],
+      "baseline_ci95": [
+        0.08333333333333333,
+        0.7
+      ],
+      "margin_points": 17.307692307692307,
+      "margin_at_least_15_points": true,
+      "confidence_intervals_overlap": true,
+      "rule_satisfied": false,
+      "note": "the same large model, with and without the fast policy"
+    },
+    {
+      "challenger": "E",
+      "baseline": "B",
+      "challenger_success": 0.38461538461538464,
+      "baseline_success": 0.0,
+      "challenger_ci95": [
+        0.0,
+        1.0
+      ],
+      "baseline_ci95": [
+        0.0,
+        0.0
+      ],
+      "margin_points": 38.46153846153847,
+      "margin_at_least_15_points": true,
+      "confidence_intervals_overlap": true,
+      "rule_satisfied": false,
+      "note": "does training help this small model at all?"
+    }
+  ]
+}

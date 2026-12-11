@@ -1,0 +1,96 @@
+{
+  "arm B  1.5B base + harness": {
+    "n_items": 52,
+    "accepted": 0,
+    "distinct_actions": 4,
+    "action_histogram": {
+      "calibration": 240,
+      "simulation": 39,
+      "stiffness_analysis": 30,
+      "dimensional_analysis": 3
+    },
+    "calibration_calls": 240,
+    "calibrations_converged": 50,
+    "items_with_good_fit": 20,
+    "mean_steps": 6.0,
+    "parse_failures": 0,
+    "tool_failures": 259,
+    "fix_regression": {
+      "reached_a_fitting_calibration_with_R_fixed": 20,
+      "then_regressed": 20,
+      "then_held": 0
+    }
+  },
+  "arm D  large untrained + harness": {
+    "n_items": 52,
+    "accepted": 17,
+    "distinct_actions": 8,
+    "action_histogram": {
+      "calibration": 108,
+      "dimensional_analysis": 49,
+      "validate_results": 29,
+      "simulation": 20,
+      "rank_candidates": 17,
+      "formulation": 15,
+      "report": 11,
+      "stiffness_analysis": 4
+    },
+    "calibration_calls": 108,
+    "calibrations_converged": 105,
+    "items_with_good_fit": 38,
+    "mean_steps": 4.865384615384615,
+    "parse_failures": 12,
+    "tool_failures": 66,
+    "fix_regression": {
+      "reached_a_fitting_calibration_with_R_fixed": 19,
+      "then_regressed": 8,
+      "then_held": 11
+    }
+  },
+  "arm E  1.5B + SFT + harness": {
+    "n_items": 52,
+    "accepted": 20,
+    "distinct_actions": 5,
+    "action_histogram": {
+      "dimensional_analysis": 112,
+      "calibration": 60,
+      "scale_audit": 60,
+      "formulation": 40,
+      "rank_candidates": 40
+    },
+    "calibration_calls": 60,
+    "calibrations_converged": 25,
+    "items_with_good_fit": 25,
+    "mean_steps": 6.0,
+    "parse_failures": 0,
+    "tool_failures": 100,
+    "fix_regression": {
+      "reached_a_fitting_calibration_with_R_fixed": 0,
+      "then_regressed": 0,
+      "then_held": 0
+    }
+  },
+  "arm D + System One": {
+    "n_items": 52,
+    "accepted": 26,
+    "distinct_actions": 5,
+    "action_histogram": {
+      "formulation": 121,
+      "rank_candidates": 89,
+      "dimensional_analysis": 52,
+      "calibration": 40,
+      "scale_audit": 7
+    },
+    "calibration_calls": 40,
+    "calibrations_converged": 40,
+    "items_with_good_fit": 28,
+    "mean_steps": 5.9423076923076925,
+    "parse_failures": 1,
+    "tool_failures": 150,
+    "fix_regression": {
+      "reached_a_fitting_calibration_with_R_fixed": 9,
+      "then_regressed": 8,
+      "then_held": 1
+    }
+  }
+}

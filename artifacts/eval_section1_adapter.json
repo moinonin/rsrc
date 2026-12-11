@@ -1,0 +1,62 @@
+{
+  "adapter": "artifacts/grg_rsrc_v02/section_1/final_adapter",
+  "data": "/Users/nickrotich/Desktop/portfolio/projects/python/rosolo/data/curated/sft.test.jsonl",
+  "task_types": [
+    "tool_selection"
+  ],
+  "summary": {
+    "valid_json": "0/6",
+    "action_match": "0/6",
+    "args_exact": "0/6"
+  },
+  "rows": [
+    {
+      "sample_id": "rsrc-sft-e1ca3a1296",
+      "target": "{\n  \"action\": \"dimensional_analysis\",\n  \"arguments\": {\n    \"dims\": {\n      \"A\": \"1/s\",\n      \"Ea\": \"J/mol\",\n      \"R\": \"J/(mol*K)\",\n      \"T\": \"K\",\n      \"k\": \"1/s\"\n    },\n    \"equation\": \"k = A*exp(-Ea/(R*T))\"\n  },\n  \"tool\": \"rosolver_check_dimensions\"\n}",
+      "generated": "To ensure the solution is verified, you must provide a step-by-step breakdown of how the tool is used to arrive at the final answer.\n\nTo solve this problem, we need to use the Arrhenius equation to recover the pre-exponential factor \\(A\\) and activation energy \\(Ea\\) from the given temperature and rate observations. The Arrhenius equation is:\n\n\\[ k = A e^{-\\frac{Ea}{RT}}",
+      "valid_json": false,
+      "action_match": false,
+      "args_exact": false
+    },
+    {
+      "sample_id": "rsrc-sft-621fd47f73",
+      "target": "{\n  \"action\": \"formulation\",\n  \"arguments\": {\n    \"dims\": {\n      \"A\": \"1/s\",\n      \"Ea\": \"J/mol\",\n      \"R\": \"J/(mol*K)\",\n      \"T\": \"K\",\n      \"k\": \"1/s\"\n    },\n    \"include_saturating\": true,\n    \"relations\": [\n      \"k = f(T)\"\n    ],\n    \"target\": \"k\",\n    \"wrt\": \"T\"\n  },\n  \"tool\": \"rosolver_formulate\"\n}",
+      "generated": "The next tool call should be based on the observations and the available tools. The next tool call should be based on the constraints and the available tools. The next tool call should be based on the domain and the available tools. The next tool call should be based on the variables and the available tools. The next tool call should be based on the assumptions and the available tools. The next tool call should be based on the observations and the available tools. The next tool call should be based on the available tools. The next tool call should be based on the constraints and the available tools. The next tool call should be based on the domain and the available tools. The next tool call should be based on the variables and the available tools. The next tool call should be based on the assumptions and the available tools. The next tool call should be based on the observations and the available tools. The next tool call should be based on the available tools. The next tool call should be based on the constraints and the available tools. The next tool call should be based on the domain and the available tools. The next tool call should be based on the variables and the available tools. The next tool call should be based on the assumptions and the available tools. The next tool call should be based on the observations and the available tools. The next tool call should be based on the available tools. The next tool call should be based on the constraints and the",
+      "valid_json": false,
+      "action_match": false,
+      "args_exact": false
+    },
+    {
+      "sample_id": "rsrc-sft-5e735b37dc",
+      "target": "{\n  \"action\": \"calibration\",\n  \"arguments\": {\n    \"bounds\": {\n      \"A\": [\n        100.0,\n        10000.0\n      ],\n      \"Ea\": [\n        1000.0,\n        10000.0\n      ],\n      \"R\": [\n        8.0,\n        8.5\n      ]\n    },\n    \"data\": {\n      \"$ref\": \"public/observations/rsrc-exp-b174f9e7718a.parquet\"\n    },\n    \"equation\": \"k = A*exp(-Ea/(R*T))\",\n    \"free_params\": [\n      \"A\",\n      \"Ea\",\n      \"R\"\n    ],\n    \"missing_policy\": \"raise\",\n    \"mode\": \"single\",\n    \"target\": \"k\"\n  },\n  \"tool\": \"rosolver_calibrate\"\n}",
+      "generated": "The next tool call should be based on the observations and the available tools. The next tool call should be based on the observations and the available tools. The next tool call should be based on the observations and the available tools. The next tool call should be based on the observations and the available tools. The next tool call should be based on the observations and the available tools. The next tool call should be based on the observations and the available tools. The next tool call should be based on the observations and the available tools. The next tool call should be based on the observations and the available tools. The next tool call should be based on the observations and the available tools. The next tool call should be based on the observations and the available tools. The next tool call should be based on the observations and the available tools. The next tool call should be based on the observations and the available tools. The next tool call should be based on the observations and the available tools. The next tool call should be based on the observations and the available tools. The next tool call should be based on the observations and the available tools. The next tool call should be based on the observations and the available tools. The next tool call should be based on the observations and the available tools. The next tool call should be based on the observations and the available tools. The next tool call should be based on the observations and the available tools. The next tool",
+      "valid_json": false,
+      "action_match": false,
+      "args_exact": false
+    },
+    {
+      "sample_id": "rsrc-sft-e9e74486e7",
+      "target": "{\n  \"action\": \"rank_candidates\",\n  \"arguments\": {\n    \"criterion\": \"bic\",\n    \"data\": {\n      \"$ref\": \"public/observations/rsrc-exp-b174f9e7718a.parquet\"\n    },\n    \"dims\": {\n      \"A\": \"1/s\",\n      \"Ea\": \"J/mol\",\n      \"R\": \"J/(mol*K)\",\n      \"T\": \"K\",\n      \"k\": \"1/s\"\n    },\n    \"mode\": \"rank_candidates\",\n    \"relations\": [\n      \"k = f(T)\"\n    ],\n    \"target\": \"k\",\n    \"wrt\": \"T\"\n  },\n  \"tool\": \"rosolver_calibrate\"\n}",
+      "generated": "The next tool call should be based on the observations and the available tools. The next tool call should be based on the observations and the available tools. The next tool call should be based on the observations and the available tools. The next tool call should be based on the observations and the available tools. The next tool call should be based on the observations and the available tools. The next tool call should be based on the observations and the available tools. The next tool call should be based on the observations and the available tools. The next tool call should be based on the observations and the available tools. The next tool call should be based on the observations and the available tools. The next tool call should be based on the observations and the available tools. The next tool call should be based on the observations and the available tools. The next tool call should be based on the observations and the available tools. The next tool call should be based on the observations and the available tools. The next tool call should be based on the observations and the available tools. The next tool call should be based on the observations and the available tools. The next tool call should be based on the observations and the available tools. The next tool call should be based on the observations and the available tools. The next tool call should be based on the observations and the available tools. The next tool call should be based on the observations and the available tools. The next tool",
+      "valid_json": false,
+      "action_match": false,
+      "args_exact": false
+    },
+    {
+      "sample_id": "rsrc-sft-debe5c5aeb",
+      "target": "{\n  \"action\": \"scale_audit\",\n  \"arguments\": {\n    \"dims\": {\n      \"A\": \"1/s\",\n      \"Ea\": \"J/mol\",\n      \"R\": \"J/(mol*K)\",\n      \"T\": \"K\",\n      \"k\": \"1/s\"\n    },\n    \"equation\": \"k = A*exp(-Ea/(R*T))\",\n    \"operating_envelope\": {\n      \"A\": [\n        100.0,\n        10000.0\n      ],\n      \"Ea\": [\n        1000.0,\n        10000.0\n      ],\n      \"R\": [\n        8.0,\n        8.5\n      ],\n      \"T\": [\n        304.02086394478965,\n        599.5368862741666\n      ],\n      \"k\": [\n        563.5379554221198,\n        2197.4454266380258\n      ]\n    }\n  },\n  \"tool\": \"rosolver_check_scales\"\n}",
+      "generated": "The next tool call should be based on the observations and the current state of the model. The next tool call should be based on the observations and the current state of the model. The next tool call should be based on the observations and the current state of the model. The next tool call should be based on the observations and the current state of the model. The next tool call should be based on the observations and the current state of the model. The next tool call should be based on the observations and the current state of the model. The next tool call should be based on the observations and the current state of the model. The next tool call should be based on the observations and the current state of the model. The next tool call should be based on the observations and the current state of the model. The next tool call should be based on the observations and the current state of the model. The next tool call should be based on the observations and the current state of the model. The next tool call should be based on the observations and the current state of the model. The next tool call should be based on the observations and the current state of the model. The next tool call should be based on the observations and the current state of the model. The next tool call should be based on the observations and the current state of the model. The next tool call should be based on the observations and the current state of the model.",
+      "valid_json": false,
+      "action_match": false,
+      "args_exact": false
+    },
+    {
+      "sample_id": "rsrc-sft-87b647ec37",
+      "target": "{\n  \"action\": \"dimensional_analysis\",\n  \"arguments\": {\n    \"dims\": {\n      \"A\": \"1/s\",\n      \"Ea\": \"J/mol\",\n      \"R\": \"J/(mol*K)\",\n      \"T\": \"K\",\n      \"k\": \"1/s\"\n    },\n    \"equation\": \"k = A*exp(-Ea/(R*T))\"\n  },\n  \"tool\": \"rosolver_check_dimensions\"\n}",
+      "generated": "To ensure the solution is verified, you must provide a step-by-step breakdown of how the tool is used to arrive at the final answer.\n\nTo solve this problem, we need to use the Arrhenius equation to recover the pre-exponential factor \\(A\\) and activation energy \\(Ea\\). The Arrhenius equation is given by:\n\n\\[ k = A e^{-\\frac{Ea}{RT}}",
+      "valid_json": false,
+      "action_match": false,
+      "args_exact": false
+    }
+  ]
+}

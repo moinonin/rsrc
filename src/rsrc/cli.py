@@ -518,6 +518,52 @@ def cmd_llm(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_solvers(args: argparse.Namespace) -> int:
+    """Inspect, probe, install and dispatch the solver backends Rosolver recommends."""
+    from rsrc.adapters.solvers import SOLVER_BACKENDS, install, probe_all, select_solver
+
+    if args.solvers_command == "list":
+        rows = [
+            {
+                "solver": name,
+                "kind": backend.kind,
+                "packages": list(backend.packages),
+                "license": backend.license,
+                "note": backend.note,
+            }
+            for name, backend in sorted(SOLVER_BACKENDS.items())
+        ]
+        _print(rows if args.json else [f"{r['solver']:10s} {r['kind']:16s} {', '.join(r['packages']) or '(builtin)'}" for r in rows], args.json)
+        return 0
+
+    if args.solvers_command == "probe":
+        availability = probe_all()
+        _print(availability, args.json)
+        return 0
+
+    if args.solvers_command == "install":
+        payload = install(args.solver, run=args.yes)
+        _print(payload, args.json)
+        if not args.json:
+            command = payload["command"]
+            assert isinstance(command, list)
+            print(" ".join(str(part) for part in command))
+        code = payload.get("returncode")
+        return 0 if code in (None, 0) else int(str(code))
+
+    if args.solvers_command == "select":
+        from rosolver.problem_structure import analyze_problem
+
+        analysis = analyze_problem(args.problem)
+        decision = select_solver(analysis, prefer=args.prefer or ())
+        payload = decision.as_dict()
+        payload["classification"] = analysis.classification.model_dump(mode="json")
+        _print(payload, args.json)
+        return 0 if decision.status in {"dispatch", "dispatch_conditional"} else 1
+
+    return 2
+
+
 def _add_common(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
     parser.add_argument("--data-root", default=argparse.SUPPRESS)
@@ -628,6 +674,29 @@ def build_parser() -> argparse.ArgumentParser:
     chat.add_argument("--system")
     _add_common(chat)
     chat.set_defaults(func=cmd_llm)
+
+    solvers = sub.add_parser(
+        "solvers", help="inspect, probe, install and dispatch Rosolver-recommended solver backends"
+    )
+    solvers_sub = solvers.add_subparsers(dest="solvers_command", required=True)
+    solvers_list = solvers_sub.add_parser("list", help="list known solver backends and install packages")
+    _add_common(solvers_list)
+    solvers_list.set_defaults(func=cmd_solvers)
+    solvers_probe = solvers_sub.add_parser("probe", help="report which backends are installed")
+    _add_common(solvers_probe)
+    solvers_probe.set_defaults(func=cmd_solvers)
+    solvers_install = solvers_sub.add_parser("install", help="print (or run with --yes) the pip install")
+    solvers_install.add_argument("solver", nargs="+", help="solver names, e.g. HiGHS SCIP")
+    solvers_install.add_argument("--yes", action="store_true", help="actually run the install")
+    _add_common(solvers_install)
+    solvers_install.set_defaults(func=cmd_solvers)
+    solvers_select = solvers_sub.add_parser(
+        "select", help="classify a problem file and choose the solver to dispatch"
+    )
+    solvers_select.add_argument("problem", help="ProblemInput YAML or JSON file")
+    solvers_select.add_argument("--prefer", action="append", help="preferred solver name")
+    _add_common(solvers_select)
+    solvers_select.set_defaults(func=cmd_solvers)
     return parser
 
 

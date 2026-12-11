@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
-from rsrc.evaluation.evaluator import evaluate_batch, evaluate_experiment
+from rsrc.evaluation.evaluator import _calibration_event, evaluate_batch, evaluate_experiment
 from rsrc.execution.runner import run_batch
 from rsrc.generators.factory import generate_batch
 from rsrc.registry.loader import SeedRegistry
@@ -71,3 +71,69 @@ def test_evaluator_uses_numpy_reference_for_odes(tmp_path: Path) -> None:
     assert evaluation["decision"]["decision"] == "accepted"
     assert evaluation["equation_recovery"]["structural_match"] is True
     assert np.isfinite(evaluation["calibration"]["r2"])
+
+
+def test_calibration_event_prefers_the_last_fitting_calibration() -> None:
+    """A re-planning trajectory may run calibration twice; the repaired fit
+    supersedes the original. A later `rank_candidates` event (same tool, but a
+    ranking rather than a fit) must not displace the fit that carries the
+    evidence."""
+
+    def event(label: str, r2: float | None, ok: bool = True) -> dict:
+        inner = {"r2": r2} if r2 is not None else {}
+        return {
+            "label": label,
+            "action": label,
+            "ok": ok,
+            "status": "Passed" if ok else "Failed",
+            "result": {"result": inner},
+        }
+
+    # Canonical corpus shape: calibration (with a fit), then rank_candidates.
+    canonical = [event("calibration", 0.9999), event("rank_candidates", None)]
+    assert _calibration_event(canonical)["label"] == "calibration"
+
+    # Re-planning shape: a broken fit, then a repaired one.
+    replanned = [event("calibration", 0.9999), event("calibration", 0.9991)]
+    assert _calibration_event(replanned) is replanned[1]
+
+    # A failed calibration is not evidence.
+    failed = [event("calibration", 0.9, ok=False)]
+    assert _calibration_event(failed) is None
+
+
+def test_an_empty_trajectory_is_not_accepted(tmp_path: Path) -> None:
+    """Zero executed actions is not evidence of anything.
+
+    The no-calibration branch used to fall through to "accepted" with
+    the reason "simulation and verification evidence only" even when no
+    simulation and no verification had run. A run whose first
+    generation is unparseable produces exactly this empty trajectory, so
+    it graded as a verified success.
+    """
+    record, _, ground_truth = _one_experiment(tmp_path)
+    evaluation = evaluate_experiment(record, [], ground_truth, tmp_path)
+    assert evaluation["decision"]["decision"] == "inconclusive"
+    assert "no successful action" in evaluation["decision"]["reason"]
+
+
+def test_a_trajectory_without_a_simulation_is_not_accepted(tmp_path: Path) -> None:
+    """Actions that ran, but none of them a simulation, are not a success.
+
+    The trajectory may have succeeded at its dimensional analysis, but
+    the no-calibration branch is about simulation evidence, and without
+    it there is nothing to accept.
+    """
+    record, _, ground_truth = _one_experiment(tmp_path)
+    events = [
+        {
+            "label": "dimensional_analysis",
+            "action": "dimensional_analysis",
+            "ok": True,
+            "status": "Passed",
+            "result": {"result": {"dimensionally_consistent": True}},
+        }
+    ]
+    evaluation = evaluate_experiment(record, events, ground_truth, tmp_path)
+    assert evaluation["decision"]["decision"] == "inconclusive"
+    assert "no successful simulation" in evaluation["decision"]["reason"]

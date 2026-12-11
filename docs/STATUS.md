@@ -2,6 +2,10 @@
 
 **Updated:** Sprint 2 complete, Sprint 3 complete, Sprint 4 complete, Sprint 5 complete (rsrc-v0.1.0 exported), Sprint 6 baselines evaluated.
 
+> **Production readiness:** see [`PRODUCTION_READINESS.md`](./PRODUCTION_READINESS.md)
+> for the honest done / partial / missing breakdown and the v0.2.0 checklist
+> (data regeneration, adapter retrain, Hub publication).
+
 ## Working today
 
 - Installable `rsrc` package with Pydantic v2 canonical models, JSON Schema export.

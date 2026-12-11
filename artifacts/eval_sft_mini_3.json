@@ -1,0 +1,63 @@
+{
+  "adapter": "artifacts/_sft_mini/final_adapter",
+  "data": "/Users/nickrotich/Desktop/portfolio/projects/python/rosolo/data/curated/sft.test.jsonl",
+  "task_types": [
+    "tool_selection"
+  ],
+  "summary": {
+    "valid_json": "3/3",
+    "action_match": "3/3",
+    "args_exact": "3/3"
+  },
+  "action_metrics": {
+    "accuracy": 1.0,
+    "macro_f1": 1.0,
+    "unknown_predictions": 0,
+    "per_action": {
+      "calibration": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 1
+      },
+      "dimensional_analysis": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 1
+      },
+      "formulation": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 1
+      }
+    }
+  },
+  "rows": [
+    {
+      "sample_id": "rsrc-sft-e1ca3a1296",
+      "target": "{\n  \"action\": \"dimensional_analysis\",\n  \"arguments\": {\n    \"dims\": {\n      \"A\": \"1/s\",\n      \"Ea\": \"J/mol\",\n      \"R\": \"J/(mol*K)\",\n      \"T\": \"K\",\n      \"k\": \"1/s\"\n    },\n    \"equation\": \"k = A*exp(-Ea/(R*T))\"\n  },\n  \"tool\": \"rosolver_check_dimensions\"\n}",
+      "generated": "{\n  \"action\": \"dimensional_analysis\",\n  \"arguments\": {\n    \"dims\": {\n      \"A\": \"1/s\",\n      \"Ea\": \"J/mol\",\n      \"R\": \"J/(mol*K)\",\n      \"T\": \"K\",\n      \"k\": \"1/s\"\n    },\n    \"equation\": \"k = A*exp(-Ea/(R*T))\"\n  },\n  \"tool\": \"rosolver_check_dimensions\"\n}",
+      "valid_json": true,
+      "action_match": true,
+      "args_exact": true
+    },
+    {
+      "sample_id": "rsrc-sft-621fd47f73",
+      "target": "{\n  \"action\": \"formulation\",\n  \"arguments\": {\n    \"dims\": {\n      \"A\": \"1/s\",\n      \"Ea\": \"J/mol\",\n      \"R\": \"J/(mol*K)\",\n      \"T\": \"K\",\n      \"k\": \"1/s\"\n    },\n    \"include_saturating\": true,\n    \"relations\": [\n      \"k = f(T)\"\n    ],\n    \"target\": \"k\",\n    \"wrt\": \"T\"\n  },\n  \"tool\": \"rosolver_formulate\"\n}",
+      "generated": "{\n  \"action\": \"formulation\",\n  \"arguments\": {\n    \"dims\": {\n      \"A\": \"1/s\",\n      \"Ea\": \"J/mol\",\n      \"R\": \"J/(mol*K)\",\n      \"T\": \"K\",\n      \"k\": \"1/s\"\n    },\n    \"include_saturating\": true,\n    \"relations\": [\n      \"k = f(T)\"\n    ],\n    \"target\": \"k\",\n    \"wrt\": \"T\"\n  },\n  \"tool\": \"rosolver_formulate\"\n}",
+      "valid_json": true,
+      "action_match": true,
+      "args_exact": true
+    },
+    {
+      "sample_id": "rsrc-sft-5e735b37dc",
+      "target": "{\n  \"action\": \"calibration\",\n  \"arguments\": {\n    \"bounds\": {\n      \"A\": [\n        100.0,\n        10000.0\n      ],\n      \"Ea\": [\n        1000.0,\n        10000.0\n      ],\n      \"R\": [\n        8.0,\n        8.5\n      ]\n    },\n    \"data\": {\n      \"$ref\": \"public/observations/rsrc-exp-b174f9e7718a.parquet\"\n    },\n    \"equation\": \"k = A*exp(-Ea/(R*T))\",\n    \"free_params\": [\n      \"A\",\n      \"Ea\",\n      \"R\"\n    ],\n    \"missing_policy\": \"raise\",\n    \"mode\": \"single\",\n    \"target\": \"k\"\n  },\n  \"tool\": \"rosolver_calibrate\"\n}",
+      "generated": "{\n  \"action\": \"calibration\",\n  \"arguments\": {\n    \"bounds\": {\n      \"A\": [\n        100.0,\n        10000.0\n      ],\n      \"Ea\": [\n        1000.0,\n        10000.0\n      ],\n      \"R\": [\n        8.0,\n        8.5\n      ]\n    },\n    \"data\": {\n      \"$ref\": \"public/observations/rsrc-exp-b174f9e7718a.parquet\"\n    },\n    \"equation\": \"k = A*exp(-Ea/(R*T))\",\n    \"free_params\": [\n      \"A\",\n      \"Ea\",\n      \"R\"\n    ],\n    \"missing_policy\": \"raise\",\n    \"mode\": \"single\",\n    \"target\": \"k\"\n  },\n  \"tool\": \"rosolver_calibrate\"\n}",
+      "valid_json": true,
+      "action_match": true,
+      "args_exact": true
+    }
+  ]
+}

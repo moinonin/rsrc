@@ -1,0 +1,138 @@
+[
+  {
+    "experiment": "rsrc-exp-76b03379c451",
+    "observations_ref": "public/observations/rsrc-exp-76b03379c451.parquet",
+    "fixed_R": {
+      "status": "Passed",
+      "ok": true,
+      "error": null,
+      "r2": 0.9858112895704427,
+      "converged": null,
+      "numerical_rank": 2,
+      "n_params": 2,
+      "condition_number": 8.37949476521999,
+      "max_abs_correlation": 0.9719163966654718,
+      "warnings": null
+    },
+    "all_free": {
+      "status": "Warning",
+      "ok": true,
+      "error": null,
+      "r2": 0.9858112893836944,
+      "converged": null,
+      "numerical_rank": 2,
+      "n_params": 3,
+      "condition_number": null,
+      "max_abs_correlation": 1.0000000011887384,
+      "warnings": [
+        "Jacobian is rank-deficient (rank 2 < 3 parameters); parameters are not jointly identifiable.",
+        "Near-collinear parameters (Ea, R): correlation r=-1.0000."
+      ]
+    }
+  },
+  {
+    "experiment": "rsrc-exp-aa6ad8744208",
+    "observations_ref": "public/observations/rsrc-exp-aa6ad8744208.parquet",
+    "fixed_R": {
+      "status": "Warning",
+      "ok": true,
+      "error": null,
+      "r2": 0.9962786243000178,
+      "converged": null,
+      "numerical_rank": 2,
+      "n_params": 2,
+      "condition_number": 10.81676266651316,
+      "max_abs_correlation": 0.9830511856559448,
+      "warnings": [
+        "Near-collinear parameters (A, Ea): correlation r=+0.9831."
+      ]
+    },
+    "all_free": {
+      "status": "Warning",
+      "ok": true,
+      "error": null,
+      "r2": 0.9962786243008366,
+      "converged": null,
+      "numerical_rank": 2,
+      "n_params": 3,
+      "condition_number": null,
+      "max_abs_correlation": 1.000000815267435,
+      "warnings": [
+        "Jacobian is rank-deficient (rank 2 < 3 parameters); parameters are not jointly identifiable.",
+        "Near-collinear parameters (A, Ea): correlation r=+0.9831.",
+        "Near-collinear parameters (A, R): correlation r=-0.9831.",
+        "Near-collinear parameters (Ea, R): correlation r=-1.0000."
+      ]
+    }
+  },
+  {
+    "experiment": "rsrc-exp-b174f9e7718a",
+    "observations_ref": "public/observations/rsrc-exp-b174f9e7718a.parquet",
+    "fixed_R": {
+      "status": "Warning",
+      "ok": true,
+      "error": null,
+      "r2": 0.999189595868242,
+      "converged": null,
+      "numerical_rank": 2,
+      "n_params": 2,
+      "condition_number": 10.240870983999676,
+      "max_abs_correlation": 0.9811098775303436,
+      "warnings": [
+        "Near-collinear parameters (A, Ea): correlation r=+0.9811."
+      ]
+    },
+    "all_free": {
+      "status": "Warning",
+      "ok": true,
+      "error": null,
+      "r2": 0.9991895958705048,
+      "converged": null,
+      "numerical_rank": 2,
+      "n_params": 3,
+      "condition_number": null,
+      "max_abs_correlation": 1.0000056768248051,
+      "warnings": [
+        "Jacobian is rank-deficient (rank 2 < 3 parameters); parameters are not jointly identifiable.",
+        "Near-collinear parameters (A, Ea): correlation r=+0.9811.",
+        "Near-collinear parameters (A, R): correlation r=-0.9811.",
+        "Near-collinear parameters (Ea, R): correlation r=-1.0000."
+      ]
+    }
+  },
+  {
+    "experiment": "rsrc-exp-de10352dd557",
+    "observations_ref": "public/observations/rsrc-exp-de10352dd557.parquet",
+    "fixed_R": {
+      "status": "Warning",
+      "ok": true,
+      "error": null,
+      "r2": 0.99944059201043,
+      "converged": null,
+      "numerical_rank": 2,
+      "n_params": 2,
+      "condition_number": 12.28941840138604,
+      "max_abs_correlation": 0.9868446847992802,
+      "warnings": [
+        "Near-collinear parameters (A, Ea): correlation r=+0.9868."
+      ]
+    },
+    "all_free": {
+      "status": "Warning",
+      "ok": true,
+      "error": null,
+      "r2": 0.9994405920121967,
+      "converged": null,
+      "numerical_rank": 2,
+      "n_params": 3,
+      "condition_number": null,
+      "max_abs_correlation": 0.9999945380532272,
+      "warnings": [
+        "Jacobian is rank-deficient (rank 2 < 3 parameters); parameters are not jointly identifiable.",
+        "Near-collinear parameters (A, Ea): correlation r=+0.9869.",
+        "Near-collinear parameters (A, R): correlation r=-0.9868.",
+        "Near-collinear parameters (Ea, R): correlation r=-1.0000."
+      ]
+    }
+  }
+]

@@ -1,0 +1,97 @@
+[
+  {
+    "arm": "arm_e (no system one)",
+    "path": "artifacts/bench_agent_sft.jsonl",
+    "n_items": 52,
+    "decisions": {
+      "inconclusive": 20,
+      "accepted": 32
+    },
+    "accepted_items": 32,
+    "n_experiments": 3,
+    "accepted_experiments": 2,
+    "per_experiment": {
+      "arrhenius_001": {
+        "n": 20,
+        "accepted": 0,
+        "fully_accepted": false,
+        "decisions": {
+          "inconclusive": 20
+        }
+      },
+      "first_order_kinetics_ode_001": {
+        "n": 12,
+        "accepted": 12,
+        "fully_accepted": true,
+        "decisions": {
+          "accepted": 12
+        }
+      },
+      "kinematics_velocity_001": {
+        "n": 20,
+        "accepted": 20,
+        "fully_accepted": true,
+        "decisions": {
+          "accepted": 20
+        }
+      }
+    },
+    "repairs_applied": 0,
+    "action_overrides": 0,
+    "parse_failures": 0,
+    "tool_failures": 0,
+    "mean_steps": 6.0
+  },
+  {
+    "arm": "arm_e (centred curriculum)",
+    "path": "artifacts/bench_agent_sft_arrhenius_centred.jsonl",
+    "n_items": 20,
+    "decisions": {
+      "accepted": 20
+    },
+    "accepted_items": 20,
+    "n_experiments": 1,
+    "accepted_experiments": 1,
+    "per_experiment": {
+      "arrhenius_001": {
+        "n": 20,
+        "accepted": 20,
+        "fully_accepted": true,
+        "decisions": {
+          "accepted": 20
+        }
+      }
+    },
+    "repairs_applied": 0,
+    "action_overrides": 0,
+    "parse_failures": 0,
+    "tool_failures": 0,
+    "mean_steps": 6.0
+  },
+  {
+    "arm": "system_one (enforced)",
+    "path": "artifacts/bench_agent_sys1_arrhenius.jsonl",
+    "n_items": 20,
+    "decisions": {
+      "accepted": 20
+    },
+    "accepted_items": 20,
+    "n_experiments": 1,
+    "accepted_experiments": 1,
+    "per_experiment": {
+      "arrhenius_001": {
+        "n": 20,
+        "accepted": 20,
+        "fully_accepted": true,
+        "decisions": {
+          "accepted": 20
+        }
+      }
+    },
+    "repairs_applied": 20,
+    "action_overrides": 40,
+    "parse_failures": 0,
+    "tool_failures": 0,
+    "mean_steps": 6.0
+  }
+]

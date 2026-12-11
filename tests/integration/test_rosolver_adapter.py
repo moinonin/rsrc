@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 import pytest
+import rosolver
 
 from rsrc.adapters.rosolver import CapabilityError, RosolverAdapter
 from rsrc.execution.planner import plan_actions
@@ -22,7 +23,11 @@ def registry() -> SeedRegistry:
 def test_capabilities_snapshot() -> None:
     adapter = RosolverAdapter()
     caps = adapter.capabilities()
-    assert caps["rosolver_version"] == "0.2.0"
+    # The adapter must report whatever Rosolver is actually installed, not a
+    # hardcoded release: the corpus was generated with 0.2.0 but the
+    # solver-selection surface requires the 0.6 line, and a stale literal
+    # turned a routine upgrade into a red build.
+    assert caps["rosolver_version"] == rosolver.__version__
     for tool in (
         "rosolver_check_dimensions",
         "rosolver_calibrate",

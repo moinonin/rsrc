@@ -109,10 +109,46 @@ def evaluate_experiment(
 
 
 def _calibration_event(events: list[dict[str, Any]]) -> dict[str, Any] | None:
-    for event in events:
-        if event.get("label") in {"calibration", "rank_candidates"} and event.get("ok"):
-            return event
-    return None
+    """The calibration that the trajectory's final state rests on.
+
+    A trajectory may contain more than one calibration event:
+
+    - a canonical corpus trajectory runs ``calibration`` and then
+      ``rank_candidates`` (which uses the same tool but produces a ranking
+      rather than a fit);
+    - a re-planning trajectory may run ``calibration`` again after an
+      identifiability warning, and the repaired fit supersedes the original.
+
+    The event that carries the evidence is therefore the **last successful
+    calibration that actually reports a fit** (an ``r2``). Falling back to
+    the last successful calibration when none reports a fit preserves the
+    original behaviour for trajectories that only fail.
+    """
+    candidates = [
+        event
+        for event in events
+        if event.get("label") in {"calibration", "rank_candidates"} and event.get("ok")
+    ]
+    if not candidates:
+        return None
+
+    def reports_a_fit(event: dict[str, Any]) -> bool:
+        result = event.get("result")
+        if not isinstance(result, dict):
+            return False
+        inner = result.get("result")
+        if not isinstance(inner, dict):
+            inner = {}
+        metadata = result.get("metadata")
+        metrics = metadata.get("metrics") if isinstance(metadata, dict) else None
+        if not isinstance(metrics, dict):
+            metrics = {}
+        return inner.get("r2") is not None or metrics.get("r2") is not None
+
+    fitting = [event for event in candidates if reports_a_fit(event)]
+    if fitting:
+        return fitting[-1]
+    return candidates[-1]
 
 
 def _dimensional_consistency(events: list[dict[str, Any]]) -> bool | None:
@@ -309,6 +345,25 @@ def _decide(
         )
     if simulation is not None and not simulation_ok:
         return "rejected", "simulation did not succeed"
+
+    # Without a calibration there must still be *positive* evidence. An
+    # empty trajectory -- or one whose actions all failed -- is not
+    # evidence of anything, and must not be graded as a success. This
+    # case is reachable: a run whose very first generation is unparseable
+    # produces zero events, and the fall-through used to return
+    # "accepted" with the reason "simulation and verification evidence
+    # only" while no simulation or verification had run.
+    if not events:
+        return (
+            "inconclusive",
+            "no successful action was executed; there is no evidence to accept",
+        )
+    if not simulation_ok:
+        return (
+            "inconclusive",
+            "no calibration and no successful simulation; parameter recovery "
+            "was not exercised",
+        )
     return (
         "accepted",
         "simulation and verification evidence only; parameter recovery was not exercised",

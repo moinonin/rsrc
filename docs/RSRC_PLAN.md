@@ -3,7 +3,8 @@
 **Full runway:** [`.githeri/plans/rsrc.plan.md`](../.githeri/plans/rsrc.plan.md)  
 **Sprint guide:** [`SPRINTS.md`](./SPRINTS.md)  
 **Specification:** [`RSRC_SPEC.md`](./RSRC_SPEC.md)  
-**Roadmap:** [`ROSOLVER_ROADMAP.md`](./ROSOLVER_ROADMAP.md)
+**Roadmap:** [`ROSOLVER_ROADMAP.md`](./ROSOLVER_ROADMAP.md)  
+**Production readiness:** [`PRODUCTION_READINESS.md`](./PRODUCTION_READINESS.md)
 
 This page is the human entrypoint. The Githeri plan is the executable runway with stage-level gates; the sprint guide is the team's operating calendar.
 

@@ -1,0 +1,415 @@
+[
+  {
+    "arm": "arm B: 1.5B base + harness",
+    "end_to_end": true,
+    "path": "artifacts/bench_agent_base.jsonl",
+    "n_items": 52,
+    "decisions": {
+      "inconclusive": 52
+    },
+    "accepted_items": 0,
+    "n_experiments": 12,
+    "accepted_experiments": 0,
+    "verified_success": 0.0,
+    "verified_success_ci95": [
+      0.0,
+      0.0
+    ],
+    "action_matches": 0,
+    "per_experiment": {
+      "rsrc-exp-1b7c586ad13b": {
+        "n": 5,
+        "accepted": 0,
+        "fully_accepted": false,
+        "decisions": {
+          "inconclusive": 5
+        }
+      },
+      "rsrc-exp-23e9e27a9c43": {
+        "n": 5,
+        "accepted": 0,
+        "fully_accepted": false,
+        "decisions": {
+          "inconclusive": 5
+        }
+      },
+      "rsrc-exp-5f1a0cedcc9d": {
+        "n": 3,
+        "accepted": 0,
+        "fully_accepted": false,
+        "decisions": {
+          "inconclusive": 3
+        }
+      },
+      "rsrc-exp-702ad36eff07": {
+        "n": 3,
+        "accepted": 0,
+        "fully_accepted": false,
+        "decisions": {
+          "inconclusive": 3
+        }
+      },
+      "rsrc-exp-76b03379c451": {
+        "n": 5,
+        "accepted": 0,
+        "fully_accepted": false,
+        "decisions": {
+          "inconclusive": 5
+        }
+      },
+      "rsrc-exp-88dac489f830": {
+        "n": 5,
+        "accepted": 0,
+        "fully_accepted": false,
+        "decisions": {
+          "inconclusive": 5
+        }
+      },
+      "rsrc-exp-a16ce51243be": {
+        "n": 3,
+        "accepted": 0,
+        "fully_accepted": false,
+        "decisions": {
+          "inconclusive": 3
+        }
+      },
+      "rsrc-exp-aa6ad8744208": {
+        "n": 5,
+        "accepted": 0,
+        "fully_accepted": false,
+        "decisions": {
+          "inconclusive": 5
+        }
+      },
+      "rsrc-exp-b174f9e7718a": {
+        "n": 5,
+        "accepted": 0,
+        "fully_accepted": false,
+        "decisions": {
+          "inconclusive": 5
+        }
+      },
+      "rsrc-exp-de10352dd557": {
+        "n": 5,
+        "accepted": 0,
+        "fully_accepted": false,
+        "decisions": {
+          "inconclusive": 5
+        }
+      },
+      "rsrc-exp-efaee54a0742": {
+        "n": 3,
+        "accepted": 0,
+        "fully_accepted": false,
+        "decisions": {
+          "inconclusive": 3
+        }
+      },
+      "rsrc-exp-f690f4a67680": {
+        "n": 5,
+        "accepted": 0,
+        "fully_accepted": false,
+        "decisions": {
+          "inconclusive": 5
+        }
+      }
+    },
+    "parse_failures": 39,
+    "tool_failures": 129,
+    "schema_normalised": 0,
+    "repairs_applied": 0,
+    "action_overrides": 0,
+    "mean_steps": 2.480769230769231,
+    "mean_gen_tokens": 1148.173076923077
+  },
+  {
+    "arm": "arm C: large untrained, single turn",
+    "end_to_end": false,
+    "path": "artifacts/bench_subq_test_v2.jsonl",
+    "n_items": 52,
+    "decisions": {
+      "None": 52
+    },
+    "accepted_items": 0,
+    "n_experiments": 12,
+    "accepted_experiments": 0,
+    "verified_success": 0.0,
+    "verified_success_ci95": [
+      0.0,
+      0.0
+    ],
+    "action_matches": 26,
+    "per_experiment": {
+      "rsrc-exp-1b7c586ad13b": {
+        "n": 5,
+        "accepted": 0,
+        "fully_accepted": false,
+        "decisions": {
+          "None": 5
+        }
+      },
+      "rsrc-exp-23e9e27a9c43": {
+        "n": 5,
+        "accepted": 0,
+        "fully_accepted": false,
+        "decisions": {
+          "None": 5
+        }
+      },
+      "rsrc-exp-5f1a0cedcc9d": {
+        "n": 3,
+        "accepted": 0,
+        "fully_accepted": false,
+        "decisions": {
+          "None": 3
+        }
+      },
+      "rsrc-exp-702ad36eff07": {
+        "n": 3,
+        "accepted": 0,
+        "fully_accepted": false,
+        "decisions": {
+          "None": 3
+        }
+      },
+      "rsrc-exp-76b03379c451": {
+        "n": 5,
+        "accepted": 0,
+        "fully_accepted": false,
+        "decisions": {
+          "None": 5
+        }
+      },
+      "rsrc-exp-88dac489f830": {
+        "n": 5,
+        "accepted": 0,
+        "fully_accepted": false,
+        "decisions": {
+          "None": 5
+        }
+      },
+      "rsrc-exp-a16ce51243be": {
+        "n": 3,
+        "accepted": 0,
+        "fully_accepted": false,
+        "decisions": {
+          "None": 3
+        }
+      },
+      "rsrc-exp-aa6ad8744208": {
+        "n": 5,
+        "accepted": 0,
+        "fully_accepted": false,
+        "decisions": {
+          "None": 5
+        }
+      },
+      "rsrc-exp-b174f9e7718a": {
+        "n": 5,
+        "accepted": 0,
+        "fully_accepted": false,
+        "decisions": {
+          "None": 5
+        }
+      },
+      "rsrc-exp-de10352dd557": {
+        "n": 5,
+        "accepted": 0,
+        "fully_accepted": false,
+        "decisions": {
+          "None": 5
+        }
+      },
+      "rsrc-exp-efaee54a0742": {
+        "n": 3,
+        "accepted": 0,
+        "fully_accepted": false,
+        "decisions": {
+          "None": 3
+        }
+      },
+      "rsrc-exp-f690f4a67680": {
+        "n": 5,
+        "accepted": 0,
+        "fully_accepted": false,
+        "decisions": {
+          "None": 5
+        }
+      }
+    },
+    "parse_failures": 0,
+    "tool_failures": 0,
+    "schema_normalised": 0,
+    "repairs_applied": 0,
+    "action_overrides": 0,
+    "mean_steps": 0.0,
+    "mean_gen_tokens": 899.9615384615385
+  },
+  {
+    "arm": "arm D: large untrained + harness",
+    "end_to_end": true,
+    "path": "artifacts/bench_subq_agent_test.jsonl",
+    "n_items": 6,
+    "decisions": {
+      "inconclusive": 6
+    },
+    "accepted_items": 0,
+    "n_experiments": 2,
+    "accepted_experiments": 0,
+    "verified_success": 0.0,
+    "verified_success_ci95": [
+      0.0,
+      0.0
+    ],
+    "action_matches": 0,
+    "per_experiment": {
+      "rsrc-exp-b174f9e7718a": {
+        "n": 5,
+        "accepted": 0,
+        "fully_accepted": false,
+        "decisions": {
+          "inconclusive": 5
+        }
+      },
+      "rsrc-exp-de10352dd557": {
+        "n": 1,
+        "accepted": 0,
+        "fully_accepted": false,
+        "decisions": {
+          "inconclusive": 1
+        }
+      }
+    },
+    "parse_failures": 0,
+    "tool_failures": 3,
+    "schema_normalised": 29,
+    "repairs_applied": 0,
+    "action_overrides": 0,
+    "mean_steps": 6.0,
+    "mean_gen_tokens": 6163.0
+  },
+  {
+    "arm": "arm E: 1.5B + SFT + harness",
+    "end_to_end": true,
+    "path": "artifacts/bench_agent_sft.jsonl",
+    "n_items": 52,
+    "decisions": {
+      "inconclusive": 20,
+      "accepted": 32
+    },
+    "accepted_items": 32,
+    "n_experiments": 12,
+    "accepted_experiments": 8,
+    "verified_success": 0.6153846153846154,
+    "verified_success_ci95": [
+      0.0,
+      1.0
+    ],
+    "action_matches": 0,
+    "per_experiment": {
+      "rsrc-exp-1b7c586ad13b": {
+        "n": 5,
+        "accepted": 5,
+        "fully_accepted": true,
+        "decisions": {
+          "accepted": 5
+        }
+      },
+      "rsrc-exp-23e9e27a9c43": {
+        "n": 5,
+        "accepted": 5,
+        "fully_accepted": true,
+        "decisions": {
+          "accepted": 5
+        }
+      },
+      "rsrc-exp-5f1a0cedcc9d": {
+        "n": 3,
+        "accepted": 3,
+        "fully_accepted": true,
+        "decisions": {
+          "accepted": 3
+        }
+      },
+      "rsrc-exp-702ad36eff07": {
+        "n": 3,
+        "accepted": 3,
+        "fully_accepted": true,
+        "decisions": {
+          "accepted": 3
+        }
+      },
+      "rsrc-exp-76b03379c451": {
+        "n": 5,
+        "accepted": 0,
+        "fully_accepted": false,
+        "decisions": {
+          "inconclusive": 5
+        }
+      },
+      "rsrc-exp-88dac489f830": {
+        "n": 5,
+        "accepted": 5,
+        "fully_accepted": true,
+        "decisions": {
+          "accepted": 5
+        }
+      },
+      "rsrc-exp-a16ce51243be": {
+        "n": 3,
+        "accepted": 3,
+        "fully_accepted": true,
+        "decisions": {
+          "accepted": 3
+        }
+      },
+      "rsrc-exp-aa6ad8744208": {
+        "n": 5,
+        "accepted": 0,
+        "fully_accepted": false,
+        "decisions": {
+          "inconclusive": 5
+        }
+      },
+      "rsrc-exp-b174f9e7718a": {
+        "n": 5,
+        "accepted": 0,
+        "fully_accepted": false,
+        "decisions": {
+          "inconclusive": 5
+        }
+      },
+      "rsrc-exp-de10352dd557": {
+        "n": 5,
+        "accepted": 0,
+        "fully_accepted": false,
+        "decisions": {
+          "inconclusive": 5
+        }
+      },
+      "rsrc-exp-efaee54a0742": {
+        "n": 3,
+        "accepted": 3,
+        "fully_accepted": true,
+        "decisions": {
+          "accepted": 3
+        }
+      },
+      "rsrc-exp-f690f4a67680": {
+        "n": 5,
+        "accepted": 5,
+        "fully_accepted": true,
+        "decisions": {
+          "accepted": 5
+        }
+      }
+    },
+    "parse_failures": 0,
+    "tool_failures": 0,
+    "schema_normalised": 0,
+    "repairs_applied": 0,
+    "action_overrides": 0,
+    "mean_steps": 6.0,
+    "mean_gen_tokens": 902.0769230769231
+  }
+]

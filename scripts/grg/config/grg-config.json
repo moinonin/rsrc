@@ -1,0 +1,111 @@
+{
+  "global": {
+    "ranking_profile": "conservative",
+    "grg": {
+      "window_size": 20,
+      "ema_weight": 0.3,
+      "warmup_steps": 50,
+      "lr_slash_factor": 0.1,
+      "lr_restore_factor": 1.0,
+      "thermal_damping_min_temp": 0.01,
+      "e_stop_horizon": 5,
+      "collapse_v_alpha_threshold": -0.02,
+      "stability_v_alpha_threshold": 0.005,
+      "trajectory_window_size": 500,
+      "trajectory_window_step": 50,
+      "v_alpha_panic_threshold": -0.02,
+      "alpha_safety_floor": 0.10
+    }
+  },
+  "profiles": {
+    "default": {
+      "grg": {
+        "window_size": 20,
+        "ema_weight": 0.3,
+        "warmup_steps": 50,
+        "lr_slash_factor": 0.1,
+        "lr_restore_factor": 1.0,
+        "thermal_damping_min_temp": 0.01,
+        "e_stop_horizon": 5,
+        "collapse_v_alpha_threshold": -0.02,
+        "stability_v_alpha_threshold": 0.005,
+        "trajectory_window_size": 500,
+        "trajectory_window_step": 50,
+        "v_alpha_panic_threshold": -0.02,
+        "alpha_safety_floor": 0.10
+      }
+    },
+    "high_sensitivity": {
+      "grg": {
+        "window_size": 16,
+        "ema_weight": 0.4,
+        "warmup_steps": 30,
+        "lr_slash_factor": 0.2,
+        "lr_restore_factor": 1.0,
+        "thermal_damping_min_temp": 0.02,
+        "e_stop_horizon": 3,
+        "collapse_v_alpha_threshold": -0.015,
+        "stability_v_alpha_threshold": 0.003,
+        "trajectory_window_size": 300,
+        "trajectory_window_step": 30,
+        "v_alpha_panic_threshold": -0.01,
+        "alpha_safety_floor": 0.15
+      }
+    },
+    "low_latency": {
+      "grg": {
+        "window_size": 12,
+        "ema_weight": 0.5,
+        "warmup_steps": 20,
+        "lr_slash_factor": 0.5,
+        "lr_restore_factor": 1.0,
+        "thermal_damping_min_temp": 0.01,
+        "e_stop_horizon": 2,
+        "collapse_v_alpha_threshold": -0.025,
+        "stability_v_alpha_threshold": 0.008,
+        "trajectory_window_size": 200,
+        "trajectory_window_step": 20,
+        "v_alpha_panic_threshold": -0.03,
+        "alpha_safety_floor": 0.08
+      }
+    },
+    "rag_grounded": {
+      "grg": {
+        "window_size": 24,
+        "ema_weight": 0.25,
+        "warmup_steps": 100,
+        "lr_slash_factor": 0.1,
+        "lr_restore_factor": 1.0,
+        "thermal_damping_min_temp": 0.005,
+        "e_stop_horizon": 8,
+        "collapse_v_alpha_threshold": -0.01,
+        "stability_v_alpha_threshold": 0.002,
+        "trajectory_window_size": 1000,
+        "trajectory_window_step": 100,
+        "v_alpha_panic_threshold": -0.005,
+        "alpha_safety_floor": 0.20
+      }
+    },
+    "industrial_control": {
+      "deviation_tolerance": 5.0,
+      "ranking_profile": "conservative",
+      "lambda_sgo": 0.10,
+      "v_crit": 0.025,
+      "grg": {
+        "window_size": 16,
+        "ema_weight": 0.35,
+        "warmup_steps": 20,
+        "lr_slash_factor": 0.2,
+        "lr_restore_factor": 1.0,
+        "thermal_damping_min_temp": 0.01,
+        "e_stop_horizon": 4,
+        "collapse_v_alpha_threshold": -0.02,
+        "stability_v_alpha_threshold": 0.004,
+        "trajectory_window_size": 250,
+        "trajectory_window_step": 25,
+        "v_alpha_panic_threshold": -0.02,
+        "alpha_safety_floor": 0.25
+      }
+    }
+  }
+}

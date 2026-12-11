@@ -28,3 +28,19 @@ data/releases/
 !data/seeds/
 !data/README.md
 artifacts/sci-llm-dbg/
+
+# Generated benchmark output and model weights: reproducible from scripts and
+# far too large for git. Model cards and small JSON metrics stay tracked.
+artifacts/_*
+artifacts/bench_*
+artifacts/*.log
+artifacts/*/final_adapter/
+artifacts/*/best_adapter/
+artifacts/*.pt
+artifacts/**/*.safetensors
+artifacts/grg_rsrc_v02/
+artifacts/sft_full_pure/
+artifacts/system_one/*.npz
+artifacts/system_one/*.npy
+artifacts/system_one/*.pt
+data/artifacts/

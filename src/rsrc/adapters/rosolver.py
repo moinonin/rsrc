@@ -26,8 +26,18 @@ HANDLERS: dict[str, Callable[[Mapping[str, Any]], dict[str, Any]]] = {
     "calibration": rtools.tool_calibrate,
     "rank_candidates": rtools.tool_calibrate,
     "simulation": rtools.tool_simulate,
+    # The stiffness diagnostic is a mode of `rosolver_verify`, selected by
+    # `method: "stiffness"`. It is a separate action in the corpus, so it
+    # needs its own entry even though it shares the tool.
+    "stiffness_analysis": rtools.tool_verify,
     "verification": rtools.tool_verify,
     "scale_audit": rtools.tool_check_scales,
+    # Solver-selection surface added by Rosolver 0.6.0 (Problem Structure
+    # Analyzer). The classification is deterministic and the solver list is
+    # a recommendation, not an execution: Rosolver does not bundle HiGHS,
+    # OSQP, SCIP or Ipopt. See `docs/SOLVER_SELECTION.md`.
+    "problem_classification": rtools.tool_classify_problem,
+    "expression_classification": rtools.tool_classify_expression,
     "claim_audit": rtools.tool_audit_claims,
     "screen_candidates": rtools.tool_screen_candidates,
     "validate_results": rtools.tool_validate_results,
@@ -44,8 +54,11 @@ TOOL_NAMES = {
     "calibration": "rosolver_calibrate",
     "rank_candidates": "rosolver_calibrate",
     "simulation": "rosolver_simulate",
+    "stiffness_analysis": "rosolver_verify",
     "verification": "rosolver_verify",
     "scale_audit": "rosolver_check_scales",
+    "problem_classification": "rosolver_classify_problem",
+    "expression_classification": "rosolver_classify_expression",
     "claim_audit": "rosolver_audit_claims",
     "screen_candidates": "rosolver_screen_candidates",
     "validate_results": "rosolver_validate_results",
